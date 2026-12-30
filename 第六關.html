@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>一桿「稱仔」－黑白木刻版畫互動RPG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap');
+
+    :root {
+      --paper: #f7f5f0;
+      --ink: #111111;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--ink);
+      font-family: 'Noto Serif TC', serif;
+      color: var(--ink);
+    }
+
+    /* 手機直式滿版外框，桌機置中呈現直式比例 */
+    #app-shell {
+      width: 100%;
+      max-width: 520px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--paper);
+      border-left: 4px solid var(--ink);
+      border-right: 4px solid var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 漫畫網點背景 */
+    .screentone {
+      background-color: var(--paper);
+      background-image: radial-gradient(#111111 1px, transparent 1px);
+      background-size: 7px 7px;
+    }
+
+    /* 上半部 Canvas 舞台：緊貼頂部、聚焦角色 */
+    #stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 46dvh;
+      min-height: 228px;
+      flex-shrink: 0;
+      background-color: var(--paper);
+      border-bottom: 5px solid var(--ink);
+      overflow: hidden;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: var(--paper);
+    }
+
+    /* 劇烈震動動畫 */
+    @keyframes heavyShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      12% { transform: translate(-11px, 7px) rotate(-1.2deg); }
+      24% { transform: translate(11px, -7px) rotate(1.2deg); }
+      36% { transform: translate(-9px, -6px) rotate(-0.8deg); }
+      48% { transform: translate(9px, 6px) rotate(0.8deg); }
+      60% { transform: translate(-6px, 4px) rotate(-0.5deg); }
+      72% { transform: translate(6px, -4px) rotate(0.5deg); }
+      84% { transform: translate(-3px, 2px) rotate(0deg); }
+    }
+    .shake-active {
+      animation: heavyShake 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* 全螢幕「畜生！」「冤枉！」集中線 + 巨大衝擊文字 */
+    #impact-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: repeating-conic-gradient(
+        from 0deg,
+        #111111 0deg 4deg,
+        #f7f5f0 4deg 11deg
+      );
+      opacity: 0;
+    }
+    #impact-overlay.show {
+      display: flex;
+      animation: overlayFade 1.12s ease-out forwards;
+    }
+    @keyframes overlayFade {
+      0% { opacity: 0; }
+      10% { opacity: 0.96; }
+      75% { opacity: 0.96; }
+      100% { opacity: 0; }
+    }
+
+    #impact-text {
+      font-size: clamp(4.2rem, 23vw, 8.5rem);
+      font-weight: 900;
+      color: #f7f5f0;
+      background-color: #111111;
+      padding: 0.08em 0.32em;
+      border: 8px solid #f7f5f0;
+      outline: 6px solid #111111;
+      box-shadow: 0 12px 0 #111111;
+      letter-spacing: 0.12em;
+      transform: scale(0.4) rotate(-5deg);
+    }
+    #impact-overlay.show #impact-text {
+      animation: impactPop 1.12s cubic-bezier(0.17, 0.89, 0.32, 1.49) forwards;
+    }
+    @keyframes impactPop {
+      0% { transform: scale(2.2) rotate(8deg); }
+      16% { transform: scale(0.92) rotate(-4deg); }
+      28% { transform: scale(1.06) rotate(-2deg); }
+      75% { transform: scale(1.0) rotate(-3deg); }
+      100% { transform: scale(1.18) rotate(-3deg); }
+    }
+
+    /* 下半部對話與操作區 */
+    #ui-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background-color: var(--paper);
+      gap: 8px;
+    }
+
+    .manga-card {
+      background-color: var(--paper);
+      border: 4px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 6px;
+    }
+
+    .manga-btn {
+      background-color: var(--paper);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 8px;
+      font-weight: 900;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .manga-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .manga-btn-dark {
+      background-color: var(--ink);
+      color: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 #555555;
+      border-radius: 8px;
+      font-weight: 900;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .manga-btn-dark:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #555555;
+    }
+
+    /* 內嵌詞語粗底線按鈕 */
+    .inline-vocab {
+      display: inline;
+      font-weight: 900;
+      border-bottom: 4px dashed var(--ink);
+      background-color: #e4e0d5;
+      padding: 0 3px;
+      margin: 0 1px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .inline-vocab:active {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+
+    #dialogue-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- 頂部極簡狀態列 -->
+    <header class="w-full px-3 py-2 bg-[#111111] text-[#f7f5f0] flex items-center justify-between gap-2 shrink-0 z-20">
+      <div class="min-w-0 flex items-center gap-2">
+        <span id="hud-badge" class="px-2 py-0.5 text-xs font-black bg-[#f7f5f0] text-[#111111] rounded-sm shrink-0">序章</span>
+        <h1 id="hud-title" class="text-sm font-black tracking-wide truncate">一桿「稱仔」</h1>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-audio" class="px-2 py-1 text-xs font-black bg-[#f7f5f0] text-[#111111] rounded" aria-label="切換音效">
+          <span id="audio-icon">🔊</span>
+        </button>
+        <button id="btn-restart" class="px-2 py-1 text-xs font-black bg-[#f7f5f0] text-[#111111] rounded">
+          ↺ 重來
+        </button>
+      </div>
+    </header>
+
+    <!-- 上半部：聚焦角色的黑白版畫動態舞台 -->
+    <div id="stage-wrap">
+      <canvas id="gameCanvas"></canvas>
+      <div id="scene-progress" class="absolute top-2 right-2 px-2 py-0.5 bg-[#111111] text-[#f7f5f0] text-xs font-black border-2 border-[#f7f5f0] rounded-sm z-10">
+        1 / 5
+      </div>
+    </div>
+
+    <!-- 下半部：大字體對話框 + 內嵌註釋提示區 + 底部固定大按鈕 -->
+    <main id="ui-panel">
+      <section class="manga-card p-3 flex-1 min-h-0 flex flex-col gap-2">
+        <div class="flex items-center justify-between border-b-2 border-[#111111] pb-1.5 shrink-0">
+          <span id="speaker-name" class="px-2.5 py-0.5 bg-[#111111] text-[#f7f5f0] text-sm font-black rounded-sm">旁白</span>
+          <span id="dialogue-step-hint" class="text-xs font-bold text-[#444]">點擊粗底線詞語看註解</span>
+        </div>
+        <div id="dialogue-scroll">
+          <p id="dialogue-text" class="text-[19px] sm:text-[21px] leading-[1.55] font-black text-[#111111] tracking-wide"></p>
+        </div>
+        <!-- 內嵌註釋即時顯示區 -->
+        <div id="vocab-inline-box" class="hidden shrink-0 border-t-2 border-dashed border-[#111111] pt-1.5 flex items-start justify-between gap-2 bg-[#ece8dc] -mx-1 px-2 py-1.5 rounded">
+          <p class="text-sm font-bold leading-snug text-[#111111]">
+            <span id="vocab-word" class="px-1.5 py-0.5 bg-[#111111] text-[#f7f5f0] text-xs font-black mr-1 rounded-sm">詞語</span>
+            <span id="vocab-desc">解釋</span>
+          </p>
+          <button id="btn-close-vocab" class="text-sm font-black px-1.5 py-0.5 border-2 border-[#111111] bg-[#f7f5f0] rounded shrink-0">✕</button>
+        </div>
+      </section>
+
+      <!-- 底部固定操作區 -->
+      <div id="action-area" class="shrink-0 flex flex-col gap-2">
+        <div id="choice-buttons" class="hidden flex flex-col gap-2"></div>
+        <button id="btn-next" class="manga-btn-dark w-full py-3.5 text-lg tracking-widest flex items-center justify-center gap-2">
+          <span>繼續劇情</span>
+          <span class="text-sm">▼</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 全螢幕「畜生！」「冤枉！」震撼大字覆蓋層 -->
+    <div id="impact-overlay">
+      <div id="impact-text">畜生！</div>
+    </div>
+
+    <!-- 開場封面 -->
+    <div id="title-screen" class="absolute inset-0 z-40 screentone flex items-center justify-center p-4">
+      <div class="manga-card w-full p-6 text-center flex flex-col gap-4">
+        <div class="inline-block mx-auto px-3 py-1 bg-[#111111] text-[#f7f5f0] text-xs font-black tracking-widest">
+          大正木刻版畫風 · 手機直式互動版
+        </div>
+        <h2 class="text-4xl font-black tracking-wider text-[#111111] leading-tight">
+          一桿「稱仔」
+        </h2>
+        <p class="text-base font-bold text-[#222] leading-relaxed">
+          單手點擊「繼續劇情」與選項，<br/>
+          走進賴和筆下最震撼的街頭與公堂。<br/>
+          台詞內有<span class="inline-vocab">粗底線</span>的詞語可直接點開註解！
+        </p>
+        <button id="btn-start" class="manga-btn-dark w-full py-4 text-xl tracking-widest mt-1">
+          開始冒險 ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- 黑白漫畫風通關小測驗 -->
+    <div id="quiz-screen" class="hidden absolute inset-0 z-40 bg-[#f7f5f0] flex flex-col p-3 overflow-hidden">
+      <div class="border-b-4 border-[#111111] pb-2 mb-3 flex items-center justify-between shrink-0">
+        <h3 class="text-xl font-black">課文回顧小測驗</h3>
+        <span id="quiz-progress" class="px-2.5 py-0.5 bg-[#111111] text-[#f7f5f0] text-xs font-black rounded-sm">第 1 / 5 題</span>
+      </div>
+
+      <div id="quiz-card" class="manga-card p-4 flex-1 min-h-0 flex flex-col justify-between overflow-y-auto gap-3">
+        <div>
+          <p id="quiz-question" class="text-lg font-black leading-relaxed text-[#111111] mb-3"></p>
+          <div id="quiz-options" class="flex flex-col gap-2.5"></div>
+        </div>
+        <div id="quiz-feedback" class="hidden p-3 border-2 border-[#111111] bg-[#ece8dc] rounded text-sm font-bold leading-relaxed"></div>
+      </div>
+
+      <div class="shrink-0 mt-3">
+        <button id="btn-quiz-next" class="hidden manga-btn-dark w-full py-3.5 text-lg tracking-widest">
+          下一題 ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- 通關結算頁：僅保留分數與答對率（無稱號、無徽章、無下一關按鈕） -->
+    <div id="result-screen" class="hidden absolute inset-0 z-40 screentone flex items-center justify-center p-4">
+      <div class="manga-card w-full p-7 text-center flex flex-col gap-4">
+        <div class="inline-block mx-auto px-4 py-1 bg-[#111111] text-[#f7f5f0] text-sm font-black tracking-widest">
+          測驗結算
+        </div>
+        <h3 class="text-3xl font-black">作答完成</h3>
+        <div class="border-y-4 border-[#111111] py-4 bg-[#ece8dc] flex flex-col gap-1">
+          <p id="result-score" class="text-3xl font-black text-[#111111]">5 / 5</p>
+          <p id="result-rate" class="text-base font-bold text-[#333]">答對率 100%</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Web Audio 合成音效與「無辜冤枉 BGM」
+     */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      bgmGain: null,
+      bgmTimer: null,
+      bgmStep: 0,
+      bgmMood: 'lament',
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+            this.bgmGain = this.ctx.createGain();
+            this.bgmGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+            this.bgmGain.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          if (this.enabled && !this.bgmTimer) {
+            this.startBgmLoop();
+          }
+        } catch (e) {}
+      },
+      toggle() {
+        this.enabled = !this.enabled;
+        document.getElementById('audio-icon').textContent = this.enabled ? '🔊' : '🔇';
+        if (this.enabled) {
+          this.init();
+          this.fadeBgmTo(this.bgmMood === 'court' ? 0.085 : 0.065, 0.45);
+        } else {
+          this.fadeBgmTo(0.0001, 0.2);
+        }
+      },
+      fadeBgmTo(target, duration = 0.55) {
+        if (!this.ctx || !this.bgmGain) return;
+        try {
+          const now = this.ctx.currentTime;
+          this.bgmGain.gain.cancelScheduledValues(now);
+          this.bgmGain.gain.setValueAtTime(Math.max(0.0001, this.bgmGain.gain.value), now);
+          this.bgmGain.gain.exponentialRampToValueAtTime(Math.max(0.0001, target), now + duration);
+        } catch (e) {}
+      },
+      setBgmMood(mood) {
+        this.bgmMood = mood;
+        if (!this.enabled) return;
+        this.init();
+        const target = mood === 'court' ? 0.09 : (mood === 'release' ? 0.055 : 0.068);
+        this.fadeBgmTo(target, 0.65);
+      },
+      playBgmNote(freq, dur, type = 'sine', vol = 0.24, slide = null, attack = 0.04) {
+        if (!this.enabled || !this.ctx || !this.bgmGain) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slide) osc.frequency.exponentialRampToValueAtTime(slide, now + dur);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(this.bgmMood === 'court' ? 880 : 1220, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + attack);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.bgmGain);
+          osc.start(now);
+          osc.stop(now + dur + 0.03);
+        } catch (e) {}
+      },
+      startBgmLoop() {
+        if (this.bgmTimer) clearInterval(this.bgmTimer);
+        const lamentArp = [220.00, 261.63, 329.63, 349.23, 329.63, 311.13, 329.63, 246.94];
+        const courtArp = [220.00, 233.08, 311.13, 349.23, 329.63, 233.08, 220.00, 207.65];
+        const releaseArp = [220.00, 261.63, 329.63, 392.00, 329.63, 293.66, 261.63, 246.94];
+        const droneNotes = [110.00, 110.00, 98.00, 98.00, 87.31, 87.31, 103.83, 110.00];
+
+        this.bgmTimer = setInterval(() => {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          const i = this.bgmStep % 8;
+          const seq = this.bgmMood === 'court' ? courtArp : (this.bgmMood === 'release' ? releaseArp : lamentArp);
+          const note = seq[i];
+
+          this.playBgmNote(note, 1.35, 'triangle', 0.24, null, 0.03);
+          if (i === 3 || i === 5) {
+            this.playBgmNote(note * 0.5, 1.6, 'sine', 0.16, note * 0.47, 0.12);
+          }
+          if (i % 2 === 0) {
+            this.playBgmNote(droneNotes[i], 2.5, 'sine', 0.22, null, 0.22);
+          }
+          this.bgmStep++;
+        }, 620);
+      },
+      tone(freq, dur, type = 'square', vol = 0.05, slide = null) {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          if (slide) osc.frequency.exponentialRampToValueAtTime(slide, this.ctx.currentTime + dur);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + dur);
+        } catch (e) {}
+      },
+      blip() { this.tone(480 + Math.random() * 140, 0.035, 'square', 0.018); },
+      click() { this.tone(520, 0.05, 'square', 0.04, 680); },
+      shout() {
+        this.tone(175, 0.28, 'sawtooth', 0.14, 48);
+        setTimeout(() => this.tone(95, 0.34, 'square', 0.12, 32), 40);
+      },
+      wronged() {
+        this.tone(240, 0.18, 'sawtooth', 0.12, 120);
+        this.playBgmNote(349.23, 1.4, 'sine', 0.25, 311.13, 0.05);
+        setTimeout(() => this.tone(130, 0.38, 'square', 0.12, 42), 90);
+      },
+      correct() {
+        this.tone(523, 0.08, 'triangle', 0.08);
+        setTimeout(() => this.tone(659, 0.1, 'triangle', 0.08), 80);
+        setTimeout(() => this.tone(784, 0.18, 'triangle', 0.08), 160);
+      },
+      firecracker() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.06, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.06);
+          src.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start();
+        } catch (e) {}
+      }
+    };
+
+    /**
+     * 課本原版點擊注釋
+     */
+    const VOCAB_DICT = {
+      '科罰': '依照法令處罰。科，法律條目。',
+      '央托': '請託。央，請求。',
+      '少舒': '稍微消解。',
+      '門限': '門檻（ㄎㄢˇ）。',
+      '小使': '源自日語的漢詞，工友。',
+      '怏怏': '悶悶不樂的樣子，此處兼有不滿之意。',
+      '辭年': '又稱「辭歲」。除夕當天準備供品祭拜，感謝神明和祖先一年庇佑的儀式。',
+      '未': '置於句末，表示疑問。相當於「沒」、「否」。',
+      '恍然': '忽然領悟的樣子。'
+    };
+
+    function renderAnnotatedHTML(text) {
+      return text.replace(/\[([^\]]+)\]/g, (_, word) => {
+        return `<span class="inline-vocab" data-word="${word}">${word}</span>`;
+      });
+    }
+
+    function stripBrackets(text) {
+      return text.replace(/\[([^\]]+)\]/g, '$1');
+    }
+
+    /**
+     * 震撼大字衝擊特效
+     */
+    let impactTimer = null;
+    function triggerImpact(label, isWronged = false) {
+      if (isWronged) SoundFX.wronged();
+      else SoundFX.shout();
+
+      const stage = document.getElementById('stage-wrap');
+      const overlay = document.getElementById('impact-overlay');
+      const textEl = document.getElementById('impact-text');
+
+      stage.classList.remove('shake-active');
+      overlay.classList.remove('show');
+      if (impactTimer) clearTimeout(impactTimer);
+
+      textEl.textContent = label;
+      void stage.offsetWidth;
+      void overlay.offsetWidth;
+
+      stage.classList.add('shake-active');
+      overlay.classList.add('show');
+
+      impactTimer = setTimeout(() => {
+        overlay.classList.remove('show');
+        stage.classList.remove('shake-active');
+      }, 1120);
+    }
+
+    /**
+     * 完整劇情腳本
+     */
+    const STORY_STEPS = [
+      {
+        scene: 1, badge: '第一幕', title: '市集街頭', speaker: '巡警',
+        text: '「畜生，昨天跑那兒去？」',
+        impact: '畜生！', isWronged: false,
+        focus: 'police',
+        actors: { police: { x: 0.70, y: 0.74 }, shen: { x: 0.30, y: 0.74 } }
+      },
+      {
+        scene: 1, badge: '第一幕', title: '市集街頭', speaker: '秦得參',
+        text: '「什麼？怎得隨便罵人？」',
+        focus: 'shen',
+        actors: { police: { x: 0.68, y: 0.74 }, shen: { x: 0.32, y: 0.74 } }
+      },
+      {
+        scene: 1, badge: '第一幕', title: '市集街頭', speaker: '巡警',
+        text: '「畜生，到衙門去！」',
+        impact: '畜生！', isWronged: false,
+        focus: 'police',
+        actors: { police: { x: 0.62, y: 0.74 }, shen: { x: 0.32, y: 0.74 } }
+      },
+      {
+        scene: 1, badge: '第一幕', title: '市集街頭', speaker: '秦得參',
+        text: '「去就去呢，什麼畜生？」',
+        focus: 'shen',
+        actors: { police: { x: 0.62, y: 0.74 }, shen: { x: 0.34, y: 0.74 } }
+      },
+      {
+        scene: 1, badge: '第一幕', title: '市集街頭', speaker: '旁白',
+        text: '巡警瞪他一眼便帶他上衙門去。',
+        focus: 'none',
+        actors: { police: { x: 0.85, y: 0.74 }, shen: { x: 0.62, y: 0.74 } }
+      },
+      {
+        scene: 2, badge: '第二幕', title: '郡衙公堂', speaker: '法官',
+        text: '「既然違犯了，總不能輕恕，只[科罰]汝三塊錢，就算是格外恩典。」',
+        bgmMood: 'court',
+        focus: 'judge',
+        actors: { judge: { x: 0.50, y: 0.44 }, shen: { x: 0.50, y: 0.80, kneel: true }, police: { x: 0.82, y: 0.62 } }
+      },
+      {
+        scene: 2, badge: '第二幕', title: '郡衙公堂', speaker: '秦得參',
+        text: '「可是，沒有錢。冤枉啊！」',
+        bgmMood: 'court',
+        impact: '冤枉！', isWronged: true,
+        focus: 'shen',
+        actors: { judge: { x: 0.50, y: 0.44 }, shen: { x: 0.50, y: 0.80, kneel: true }, police: { x: 0.82, y: 0.62 } }
+      },
+      {
+        scene: 2, badge: '第二幕', title: '郡衙公堂', speaker: '法官',
+        text: '「沒有錢，就坐監三天，有沒有？」',
+        focus: 'judge',
+        actors: { judge: { x: 0.50, y: 0.44 }, shen: { x: 0.50, y: 0.80, kneel: true }, police: { x: 0.82, y: 0.62 } },
+        choices: [
+          { label: 'A. 還是繳三塊錢算了', action: 'detour' },
+          { label: 'B. 甘心去坐監三天', action: 'main' }
+        ]
+      },
+      {
+        id: 'detour-line',
+        scene: 2, badge: '第二幕', title: '郡衙公堂', speaker: '秦得參（內心盤算）',
+        text: '「（其實口袋裡有早上賺到的三塊錢，但新春閒時節坐監三天沒關係，還是三塊錢用處大！）」',
+        focus: 'shen',
+        actors: { judge: { x: 0.50, y: 0.44 }, shen: { x: 0.50, y: 0.80, kneel: true }, police: { x: 0.82, y: 0.62 } }
+      },
+      {
+        id: 'main-line',
+        scene: 2, badge: '第二幕', title: '郡衙公堂', speaker: '秦得參',
+        text: '「沒有錢！」新春的閒時節，監禁三天是不關係什麼，還是三塊錢的用處大，所以他就甘心去受監禁。',
+        focus: 'shen',
+        actors: { judge: { x: 0.50, y: 0.44 }, shen: { x: 0.50, y: 0.80, kneel: true }, police: { x: 0.82, y: 0.62 } }
+      },
+      {
+        scene: 3, badge: '第三幕', title: '秦家院子', speaker: '旁白',
+        text: '參的妻子，本想洗完了衣裳，才到當鋪裡去，贖取那根金花。',
+        focus: 'wife',
+        actors: { wife: { x: 0.50, y: 0.74, crying: false } }
+      },
+      {
+        scene: 3, badge: '第三幕', title: '秦家院子', speaker: '旁白',
+        text: '還未曾出門，已聽到這凶消息，她想：有誰可[央托]，有誰能為她奔走？',
+        focus: 'wife',
+        actors: { wife: { x: 0.50, y: 0.74, crying: true } }
+      },
+      {
+        scene: 3, badge: '第三幕', title: '秦家院子', speaker: '旁白',
+        text: '愈想愈沒有法子，只有哭的一法，可以[少舒]心裡的痛苦，所以只守在家裡哭。',
+        focus: 'wife',
+        actors: { wife: { x: 0.50, y: 0.74, crying: true } }
+      },
+      {
+        scene: 3, badge: '第三幕', title: '秦家院子', speaker: '旁白',
+        text: '後經鄰右的勸慰、教導，才帶著金花的價錢，到衙門去探探消息。',
+        focus: 'wife',
+        actors: { wife: { x: 0.50, y: 0.74, crying: false } }
+      },
+      {
+        scene: 4, badge: '第四幕', title: '郡衙大門', speaker: '旁白',
+        text: '鄉下人，一見巡警的面，就怕到五分。況是進衙門裡去，又是不見世面的婦人。',
+        focus: 'wife',
+        actors: { police: { x: 0.50, y: 0.52 }, wife: { x: 0.36, y: 0.76 }, boy: { x: 0.82, y: 0.74 } }
+      },
+      {
+        scene: 4, badge: '第四幕', title: '郡衙大門', speaker: '巡警',
+        text: '「要做什麼！」',
+        scareWife: true,
+        focus: 'police',
+        actors: { police: { x: 0.50, y: 0.52 }, wife: { x: 0.20, y: 0.78 }, boy: { x: 0.82, y: 0.74 } }
+      },
+      {
+        scene: 4, badge: '第四幕', title: '郡衙大門', speaker: '旁白',
+        text: '她剛跨進郡衙的[門限]，被巡警一聲呼喝，已嚇得倒退到門外去。',
+        focus: 'wife',
+        actors: { police: { x: 0.50, y: 0.50 }, wife: { x: 0.22, y: 0.78 }, boy: { x: 0.78, y: 0.74 } }
+      },
+      {
+        scene: 4, badge: '第四幕', title: '郡衙大門', speaker: '旁白',
+        text: '幸有一十四來歲的[小使]，出來查問，她就哀求他替伊探查。',
+        focus: 'boy',
+        actors: { police: { x: 0.50, y: 0.50 }, wife: { x: 0.28, y: 0.76 }, boy: { x: 0.64, y: 0.76 } }
+      },
+      {
+        scene: 4, badge: '第四幕', title: '郡衙大門', speaker: '旁白',
+        text: '難得那孩子童心還在，誠懇地替伊設法，教她拿出三塊錢代繳進去。',
+        focus: 'boy',
+        actors: { police: { x: 0.50, y: 0.50 }, wife: { x: 0.28, y: 0.76 }, boy: { x: 0.64, y: 0.76 } }
+      },
+      {
+        scene: 5, badge: '第五幕', title: '黃昏辭年街道', speaker: '秦得參（內心）',
+        text: '「才監禁下，什麼就釋出來？」',
+        bgmMood: 'release',
+        sfx: 'firecracker',
+        focus: 'shen',
+        actors: { shen: { x: 0.32, y: 0.74 }, wife: { x: 0.68, y: 0.74 } }
+      },
+      {
+        scene: 5, badge: '第五幕', title: '黃昏辭年街道', speaker: '秦得參',
+        text: '「為什麼到這兒來？」',
+        focus: 'shen',
+        actors: { shen: { x: 0.34, y: 0.74 }, wife: { x: 0.66, y: 0.74 } }
+      },
+      {
+        scene: 5, badge: '第五幕', title: '黃昏辭年街道', speaker: '參妻',
+        text: '「聽……說被拉進去！」（微咽）',
+        focus: 'wife',
+        actors: { shen: { x: 0.34, y: 0.74 }, wife: { x: 0.66, y: 0.74, crying: true } }
+      },
+      {
+        scene: 5, badge: '第五幕', title: '黃昏辭年街道', speaker: '秦得參',
+        text: '「不犯到什麼事，不至殺頭怕什麼。」（[怏怏]）',
+        focus: 'shen',
+        actors: { shen: { x: 0.34, y: 0.74 }, wife: { x: 0.66, y: 0.74 } }
+      },
+      {
+        scene: 5, badge: '第五幕', title: '黃昏辭年街道', speaker: '旁白',
+        text: '他們來到街上，市已經散了，處處聽到「[辭年]」的爆竹聲。',
+        sfx: 'firecracker',
+        focus: 'none',
+        actors: { shen: { x: 0.38, y: 0.74 }, wife: { x: 0.62, y: 0.74 } }
+      },
+      {
+        scene: 5, badge: '第五幕', title: '黃昏辭年街道', speaker: '秦得參',
+        text: '「金花取回[未]？」',
+        focus: 'shen',
+        actors: { shen: { x: 0.38, y: 0.74 }, wife: { x: 0.62, y: 0.74 } }
+      },
+      {
+        scene: 5, badge: '第五幕', title: '黃昏辭年街道', speaker: '參妻',
+        text: '「還未曾出門，就聽到這消息，我趕緊到衙門去，在那兒繳去三塊，現在還不夠。」',
+        focus: 'wife',
+        actors: { shen: { x: 0.38, y: 0.74 }, wife: { x: 0.62, y: 0.74 } }
+      },
+      {
+        scene: 5, badge: '第五幕', title: '黃昏辭年街道', speaker: '秦得參（恍然）',
+        text: '（[恍然]）「唔！」拿出早上賺到的三塊錢給妻子：「我挑擔子回去，當鋪怕要關閉了，快一點去，取出就回來罷。」',
+        focus: 'shen',
+        actors: { shen: { x: 0.25, y: 0.74 }, wife: { x: 0.78, y: 0.74 } }
+      }
+    ];
+
+    /**
+     * Canvas 繪製
+     */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw = 400, ch = 300;
+    let timeTick = 0;
+
+    const animState = {
+      currentScene: 1,
+      focus: 'police',
+      wifeScareTimer: 0,
+      actors: {
+        police: { x: 0.70, y: 0.74, tx: 0.70, ty: 0.74, visible: true },
+        shen:   { x: 0.30, y: 0.74, tx: 0.30, ty: 0.74, visible: true, kneel: false },
+        judge:  { x: 0.50, y: 0.44, tx: 0.50, ty: 0.44, visible: false },
+        wife:   { x: 0.50, y: 0.74, tx: 0.50, ty: 0.74, visible: false, crying: false },
+        boy:    { x: 0.80, y: 0.74, tx: 0.80, ty: 0.74, visible: false }
+      }
+    };
+
+    function resizeCanvas() {
+      const wrap = document.getElementById('stage-wrap');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = wrap.clientWidth;
+      ch = wrap.clientHeight;
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawHatchSky(bottomY) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(17,17,17,0.12)';
+      ctx.lineWidth = 1.5;
+      for (let i = -bottomY; i < cw + bottomY; i += 11) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i - bottomY * 0.55, bottomY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBackground(scene) {
+      ctx.fillStyle = '#f7f5f0';
+      ctx.fillRect(0, 0, cw, ch);
+      const groundY = ch * 0.56;
+      drawHatchSky(groundY);
+
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 3;
+
+      if (scene === 1 || scene === 5) {
+        const w = cw / 3;
+        for (let i = 0; i < 3; i++) {
+          const bx = i * w;
+          ctx.fillStyle = i % 2 === 0 ? '#e6e2d7' : '#f7f5f0';
+          ctx.fillRect(bx + 2, ch * 0.16, w - 4, groundY - ch * 0.16);
+          ctx.strokeRect(bx + 2, ch * 0.16, w - 4, groundY - ch * 0.16);
+          ctx.fillStyle = '#111111';
+          ctx.beginPath();
+          ctx.moveTo(bx - 4, ch * 0.18);
+          ctx.lineTo(bx + w * 0.5, ch * 0.06);
+          ctx.lineTo(bx + w + 4, ch * 0.18);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#f7f5f0';
+          ctx.fillRect(bx + w * 0.2, ch * 0.28, w * 0.6, ch * 0.17);
+          ctx.strokeRect(bx + w * 0.2, ch * 0.28, w * 0.6, ch * 0.17);
+          ctx.beginPath();
+          ctx.moveTo(bx + w * 0.5, ch * 0.28);
+          ctx.lineTo(bx + w * 0.5, ch * 0.45);
+          ctx.stroke();
+        }
+        if (scene === 5) {
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(cw - 88, ch * 0.22, 74, 34);
+          ctx.fillStyle = '#f7f5f0';
+          ctx.font = '900 18px serif';
+          ctx.fillText('當舖', cw - 70, ch * 0.22 + 23);
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 2;
+          const bx = cw * 0.18, by = ch * 0.24;
+          const r = 8 + Math.sin(timeTick * 0.25) * 4;
+          for (let a = 0; a < 8; a++) {
+            const ang = (Math.PI * 2 * a) / 8;
+            ctx.beginPath();
+            ctx.moveTo(bx + Math.cos(ang) * 4, by + Math.sin(ang) * 4);
+            ctx.lineTo(bx + Math.cos(ang) * (r + 8), by + Math.sin(ang) * (r + 8));
+            ctx.stroke();
+          }
+        }
+      } else if (scene === 2) {
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(cw * 0.22, ch * 0.06, cw * 0.56, 38);
+        ctx.fillStyle = '#f7f5f0';
+        ctx.font = '900 20px serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('正 大 光 明', cw * 0.5, ch * 0.06 + 26);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#cfcac0';
+        ctx.fillRect(14, 0, 22, groundY); ctx.strokeRect(14, 0, 22, groundY);
+        ctx.fillRect(cw - 36, 0, 22, groundY); ctx.strokeRect(cw - 36, 0, 22, groundY);
+
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(cw * 0.18, ch * 0.48, cw * 0.64, 28);
+      } else if (scene === 3) {
+        ctx.fillStyle = '#e5e1d7';
+        ctx.fillRect(cw * 0.1, ch * 0.18, cw * 0.8, groundY - ch * 0.18);
+        ctx.strokeRect(cw * 0.1, ch * 0.18, cw * 0.8, groundY - ch * 0.18);
+        ctx.fillStyle = '#111111';
+        ctx.beginPath();
+        ctx.moveTo(cw * 0.04, ch * 0.20);
+        ctx.lineTo(cw * 0.5, ch * 0.05);
+        ctx.lineTo(cw * 0.96, ch * 0.20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#dcd8ce';
+        ctx.beginPath();
+        ctx.ellipse(cw * 0.24, ch * 0.80, 28, 12, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      } else if (scene === 4) {
+        ctx.fillStyle = '#d3cec2';
+        ctx.fillRect(0, ch * 0.14, cw, groundY - ch * 0.14);
+        ctx.strokeRect(0, ch * 0.14, cw, groundY - ch * 0.14);
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(cw * 0.34, ch * 0.22, cw * 0.32, groundY - ch * 0.22);
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(cw * 0.36, ch * 0.07, cw * 0.28, 30);
+        ctx.fillStyle = '#f7f5f0';
+        ctx.font = '900 16px serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('郡 衙', cw * 0.5, ch * 0.07 + 21);
+        ctx.textAlign = 'left';
+      }
+
+      ctx.fillStyle = '#dcd8ce';
+      ctx.fillRect(0, groundY, cw, ch - groundY);
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(cw, groundY);
+      ctx.stroke();
+
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(17,17,17,0.35)';
+      for (let y = groundY + 26; y < ch; y += 26) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(cw, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawRole(role, x, y, opts = {}) {
+      const s = Math.min(cw, ch) / 290;
+      const scale = Math.max(0.85, Math.min(1.22, s));
+      const bob = Math.sin(timeTick * 0.08 + (opts.phase || 0)) * 2.2;
+      const isFocused = animState.focus === role;
+
+      ctx.save();
+      ctx.translate(x, y + bob);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = 'rgba(17,17,17,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 32, 30, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isFocused) {
+        ctx.strokeStyle = '#111111';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.ellipse(0, 32, 38, 13, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 3.2;
+
+      if (role === 'police') {
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(-24, -14, 48, 44);
+        ctx.strokeRect(-24, -14, 48, 44);
+        ctx.fillStyle = '#f7f5f0';
+        ctx.fillRect(-28, -15, 11, 8); ctx.strokeRect(-28, -15, 11, 8);
+        ctx.fillRect(17, -15, 11, 8); ctx.strokeRect(17, -15, 11, 8);
+        ctx.fillRect(-2, -10, 4, 4); ctx.fillRect(-2, 0, 4, 4); ctx.fillRect(-2, 10, 4, 4);
+        ctx.fillStyle = '#f7f5f0';
+        ctx.beginPath(); ctx.arc(0, -34, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(-24, -68, 48, 22);
+        ctx.fillStyle = '#f7f5f0';
+        ctx.beginPath(); ctx.arc(0, -56, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(-26, -48, 52, 5);
+        ctx.strokeStyle = '#111111'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(-14, -42); ctx.lineTo(-4, -37); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(14, -42); ctx.lineTo(4, -37); ctx.stroke();
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(-10, -35, 5, 5); ctx.fillRect(5, -35, 5, 5);
+        ctx.beginPath();
+        ctx.moveTo(0, -24);
+        ctx.quadraticCurveTo(-12, -26, -18, -18);
+        ctx.quadraticCurveTo(-8, -20, 0, -22);
+        ctx.quadraticCurveTo(8, -20, 18, -18);
+        ctx.quadraticCurveTo(12, -26, 0, -24);
+        ctx.fill();
+      } else if (role === 'shen') {
+        const kneelOffset = opts.kneel ? 10 : 0;
+        ctx.translate(0, kneelOffset);
+        if (!opts.kneel) {
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(-48, -6); ctx.lineTo(48, -14); ctx.stroke();
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(42, -13); ctx.lineTo(42, 10); ctx.stroke();
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(36, 10, 12, 12);
+          ctx.fillStyle = '#dcd8ce';
+          ctx.fillRect(-52, 4, 22, 16); ctx.strokeRect(-52, 4, 22, 16);
+        }
+        ctx.fillStyle = '#333333';
+        ctx.fillRect(-21, -12, 42, opts.kneel ? 30 : 42);
+        ctx.strokeRect(-21, -12, 42, opts.kneel ? 30 : 42);
+        ctx.strokeStyle = '#f7f5f0'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-8, -12); ctx.lineTo(8, 12); ctx.stroke();
+        ctx.strokeStyle = '#111111'; ctx.lineWidth = 3.2;
+        ctx.fillStyle = '#f7f5f0';
+        ctx.beginPath(); ctx.arc(0, -32, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e2dfd5';
+        ctx.beginPath();
+        ctx.moveTo(-36, -38);
+        ctx.lineTo(0, -64);
+        ctx.lineTo(36, -38);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(-13, -40, 10, 4); ctx.fillRect(3, -40, 10, 4);
+        ctx.fillRect(-10, -34, 5, 5); ctx.fillRect(5, -34, 5, 5);
+        ctx.fillRect(-7, -21, 14, 3);
+      } else if (role === 'judge') {
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(-28, -14, 56, 40);
+        ctx.strokeRect(-28, -14, 56, 40);
+        ctx.fillStyle = '#f7f5f0';
+        ctx.fillRect(-38, -6, 20, 24); ctx.strokeRect(-38, -6, 20, 24);
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(26, -18); ctx.lineTo(34, 14); ctx.stroke();
+        ctx.fillStyle = '#f7f5f0';
+        ctx.beginPath(); ctx.arc(0, -35, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(-24, -64, 48, 18);
+        ctx.lineWidth = 2.4;
+        ctx.strokeRect(-14, -40, 11, 9); ctx.strokeRect(3, -40, 11, 9);
+        ctx.beginPath(); ctx.moveTo(-3, -36); ctx.lineTo(3, -36); ctx.stroke();
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(-9, -28); ctx.lineTo(-13, -18); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(9, -28); ctx.lineTo(13, -18); ctx.stroke();
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(-8, -22, 16, 3.5);
+      } else if (role === 'wife') {
+        if (opts.scare) {
+          const jx = (Math.random() - 0.5) * 14;
+          const jy = (Math.random() - 0.5) * 6;
+          ctx.translate(jx, jy);
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 2.5;
+          for (let i = 0; i < 6; i++) {
+            const ang = -Math.PI * 0.85 + i * 0.34;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * 28, -36 + Math.sin(ang) * 28);
+            ctx.lineTo(Math.cos(ang) * 44, -36 + Math.sin(ang) * 44);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#111111';
+          ctx.beginPath();
+          ctx.moveTo(-26, -54);
+          ctx.quadraticCurveTo(-32, -40, -26, -38);
+          ctx.quadraticCurveTo(-20, -40, -26, -54);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#555555';
+        ctx.fillRect(-20, -12, 40, 42);
+        ctx.strokeRect(-20, -12, 40, 42);
+        ctx.fillStyle = '#f7f5f0';
+        ctx.fillRect(-13, -4, 26, 34); ctx.strokeRect(-13, -4, 26, 34);
+        ctx.fillStyle = '#dcd8ce';
+        ctx.beginPath(); ctx.arc(20, 10, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#111111';
+        ctx.beginPath(); ctx.arc(0, -56, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -34, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f7f5f0';
+        ctx.beginPath(); ctx.arc(0, -31, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(-9, -34, 4, 4); ctx.fillRect(5, -34, 4, 4);
+        if (opts.crying || opts.scare) {
+          ctx.beginPath(); ctx.arc(-8, -24, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(8, -24, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(0, -20, 4, 0, Math.PI, true); ctx.stroke();
+      } else if (role === 'boy') {
+        ctx.fillStyle = '#dcd8ce';
+        ctx.fillRect(-18, -10, 36, 38);
+        ctx.strokeRect(-18, -10, 36, 38);
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(-18, -10, 10, 26);
+        ctx.fillRect(8, -10, 10, 26);
+        ctx.fillStyle = '#f7f5f0';
+        ctx.beginPath(); ctx.arc(-26, -6, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f7f5f0';
+        ctx.beginPath(); ctx.arc(0, -30, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#111111';
+        ctx.beginPath(); ctx.arc(0, -36, 19, Math.PI, 0); ctx.fill();
+        ctx.fillRect(-8, -32, 4.5, 5.5); ctx.fillRect(4, -32, 4.5, 5.5);
+        ctx.beginPath(); ctx.arc(0, -22, 5.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+      }
+
+      const nameMap = { police: '巡警', shen: '秦得參', judge: '法官', wife: '參妻', boy: '小使' };
+      const label = nameMap[role];
+      if (label) {
+        ctx.font = '900 13px serif';
+        const tw = ctx.measureText(label).width;
+        const ny = role === 'police' ? -88 : (role === 'shen' ? -82 : -78);
+        ctx.fillStyle = isFocused ? '#111111' : '#f7f5f0';
+        ctx.strokeStyle = '#111111';
+        ctx.lineWidth = 2;
+        ctx.fillRect(-tw / 2 - 7, ny, tw + 14, 20);
+        ctx.strokeRect(-tw / 2 - 7, ny, tw + 14, 20);
+        ctx.fillStyle = isFocused ? '#f7f5f0' : '#111111';
+        ctx.fillText(label, -tw / 2, ny + 15);
+      }
+
+      ctx.restore();
+    }
+
+    function renderLoop() {
+      timeTick++;
+      drawBackground(animState.currentScene);
+
+      Object.values(animState.actors).forEach(a => {
+        a.x += (a.tx - a.x) * 0.14;
+        a.y += (a.ty - a.y) * 0.14;
+      });
+
+      if (animState.wifeScareTimer > 0) animState.wifeScareTimer--;
+
+      const drawList = Object.entries(animState.actors)
+        .filter(([, a]) => a.visible)
+        .sort((a, b) => a[1].y - b[1].y);
+
+      drawList.forEach(([role, a], idx) => {
+        drawRole(role, a.x * cw, a.y * ch, {
+          kneel: a.kneel,
+          crying: a.crying,
+          scare: role === 'wife' && animState.wifeScareTimer > 0,
+          phase: idx * 1.4
+        });
+      });
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    /**
+     * 劇情推進控制
+     */
+    let stepIndex = 0;
+    let isTyping = false;
+    let typeTimer = null;
+    let currentPlainText = '';
+    let currentRawText = '';
+
+    function applyStepActors(step) {
+      animState.currentScene = step.scene;
+      animState.focus = step.focus || 'none';
+      Object.keys(animState.actors).forEach(role => {
+        const target = step.actors[role];
+        const actor = animState.actors[role];
+        if (target) {
+          actor.visible = true;
+          actor.tx = target.x;
+          actor.ty = target.y;
+          actor.kneel = !!target.kneel;
+          actor.crying = !!target.crying;
+        } else {
+          actor.visible = false;
+        }
+      });
+    }
+
+    function finishTyping() {
+      if (typeTimer) clearInterval(typeTimer);
+      isTyping = false;
+      const textEl = document.getElementById('dialogue-text');
+      textEl.innerHTML = renderAnnotatedHTML(currentRawText);
+
+      textEl.querySelectorAll('.inline-vocab').forEach(el => {
+        el.onclick = (e) => {
+          e.stopPropagation();
+          const w = el.dataset.word;
+          SoundFX.click();
+          document.getElementById('vocab-word').textContent = w;
+          document.getElementById('vocab-desc').textContent = VOCAB_DICT[w] || '';
+          document.getElementById('vocab-inline-box').classList.remove('hidden');
+        };
+      });
+
+      const step = STORY_STEPS[stepIndex];
+      const choiceBox = document.getElementById('choice-buttons');
+      const nextBtn = document.getElementById('btn-next');
+      if (step && step.choices && step.choices.length > 0) {
+        choiceBox.innerHTML = '';
+        step.choices.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = 'manga-btn w-full py-3 px-4 text-left text-base';
+          btn.textContent = c.label;
+          btn.onclick = () => {
+            SoundFX.click();
+            if (c.action === 'detour') {
+              stepIndex = STORY_STEPS.findIndex(s => s.id === 'detour-line');
+            } else {
+              stepIndex = STORY_STEPS.findIndex(s => s.id === 'main-line');
+            }
+            showStep();
+          };
+          choiceBox.appendChild(btn);
+        });
+        choiceBox.classList.remove('hidden');
+        nextBtn.classList.add('hidden');
+      } else {
+        choiceBox.classList.add('hidden');
+        nextBtn.classList.remove('hidden');
+      }
+    }
+
+    function showStep() {
+      const step = STORY_STEPS[stepIndex];
+      if (!step) {
+        startQuiz();
+        return;
+      }
+
+      document.getElementById('hud-badge').textContent = step.badge;
+      document.getElementById('hud-title').textContent = step.title;
+      document.getElementById('scene-progress').textContent = `${step.scene} / 5`;
+      document.getElementById('speaker-name').textContent = step.speaker;
+      document.getElementById('vocab-inline-box').classList.add('hidden');
+      document.getElementById('choice-buttons').classList.add('hidden');
+      document.getElementById('btn-next').classList.remove('hidden');
+
+      applyStepActors(step);
+      SoundFX.setBgmMood(step.bgmMood || 'lament');
+
+      if (step.impact) {
+        triggerImpact(step.impact, step.isWronged);
+      }
+      if (step.scareWife) {
+        SoundFX.shout();
+        animState.wifeScareTimer = 65;
+        const stage = document.getElementById('stage-wrap');
+        stage.classList.remove('shake-active');
+        void stage.offsetWidth;
+        stage.classList.add('shake-active');
+      }
+      if (step.sfx === 'firecracker') {
+        SoundFX.firecracker();
+        setTimeout(() => SoundFX.firecracker(), 180);
+      }
+
+      currentRawText = step.text;
+      currentPlainText = stripBrackets(step.text);
+      const textEl = document.getElementById('dialogue-text');
+      textEl.textContent = '';
+
+      if (typeTimer) clearInterval(typeTimer);
+      isTyping = true;
+      let idx = 0;
+      typeTimer = setInterval(() => {
+        idx++;
+        if (idx >= currentPlainText.length) {
+          finishTyping();
+        } else {
+          textEl.textContent = currentPlainText.slice(0, idx);
+          if (idx % 3 === 0) SoundFX.blip();
+        }
+      }, 28);
+    }
+
+    function onNextPressed() {
+      SoundFX.init();
+      if (isTyping) {
+        finishTyping();
+        return;
+      }
+      const step = STORY_STEPS[stepIndex];
+      if (step && step.choices && step.choices.length > 0) return;
+      SoundFX.click();
+      stepIndex++;
+      showStep();
+    }
+
+    /**
+     * 課文與學習卷 5 題測驗（選項字數平衡）
+     */
+    const QUIZ_DATA = [
+      {
+        q: '法官說：「但是，巡警的報告，總沒有錯啊！」反映了什麼現象？',
+        options: [
+          'A. 巡警辦案向來嚴謹公正',
+          'B. 日治時期官官相護踐踏民權',
+          'C. 法官想早點審完回家過年',
+          'D. 秦得參未能提出有利人證'
+        ],
+        ans: 1,
+        explain: '解析：法官不問是非真相，直接採信巡警報告，顯示日治時期官官相護、警察就是法律的化身，百姓的權利與尊嚴遭到踐踏。'
+      },
+      {
+        q: '秦得參甘心坐監三天，出獄後卻拿出早上賺到的三塊錢要妻子贖回金花，呈現他何種態度？',
+        options: [
+          'A. 畏懼坐監寧可花錢消災',
+          'B. 打算趁過年向當鋪討價',
+          'C. 重視家用與信諾勝過受罰',
+          'D. 懷疑妻子私藏多餘的錢'
+        ],
+        ans: 2,
+        explain: '解析：三塊錢可用來繳罰金，也可用來贖回向嫂嫂借的金花，展現秦得參重視家用與堅守信諾、互助重情義的美德。'
+      },
+      {
+        q: '課文「參怏怏地說」中的「怏怏」，意思是？',
+        options: [
+          'A. 驚恐慌張的樣子',
+          'B. 急躁發怒的樣子',
+          'C. 委屈哭泣的樣子',
+          'D. 悶悶不樂兼不滿'
+        ],
+        ans: 3,
+        explain: '解析：課本注釋「怏怏」為悶悶不樂的樣子，此處兼有不滿之意。'
+      },
+      {
+        q: '關於課文注釋的說明，何者正確？',
+        options: [
+          'A. 「辭年」指正月初一拜年',
+          'B. 「門限」指的是家裡的屋頂',
+          'C. 「科罰」是依照法令處罰',
+          'D. 「央托」是指大聲的斥責'
+        ],
+        ans: 2,
+        explain: '解析：「科罰」指依照法令處罰；「辭年」是除夕祭拜謝神與祖先；「門限」是門檻；「央托」是請託。'
+      },
+      {
+        q: '〈一桿「稱仔」〉中大量夾雜閩南語與日語（如「稱仔」、「小使」），在修辭上稱為什麼？有何效果？',
+        options: [
+          'A. 借代，使文章含蓄典雅',
+          'B. 飛白，強化寫實時代感',
+          'C. 婉曲，減輕人物的悲劇',
+          'D. 鑲嵌，增加句子的對仗'
+        ],
+        ans: 1,
+        explain: '解析：行文中穿插方言與日語漢詞稱為「飛白」，能強化小說的寫實性及時代性。'
+      }
+    ];
+
+    let quizIdx = 0;
+    let quizScore = 0;
+
+    function startQuiz() {
+      quizIdx = 0;
+      quizScore = 0;
+      SoundFX.setBgmMood('court');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const item = QUIZ_DATA[quizIdx];
+      document.getElementById('quiz-progress').textContent = `第 ${quizIdx + 1} / ${QUIZ_DATA.length} 題`;
+      document.getElementById('quiz-question').textContent = item.q;
+      const optBox = document.getElementById('quiz-options');
+      const fb = document.getElementById('quiz-feedback');
+      const nextBtn = document.getElementById('btn-quiz-next');
+
+      fb.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+      optBox.innerHTML = '';
+
+      let answered = false;
+      item.options.forEach((opt, oi) => {
+        const b = document.createElement('button');
+        b.className = 'manga-btn w-full text-left px-3.5 py-3 text-base leading-snug';
+        b.textContent = opt;
+        b.onclick = () => {
+          if (answered) return;
+          answered = true;
+          const isRight = oi === item.ans;
+          if (isRight) {
+            quizScore++;
+            SoundFX.correct();
+            b.className = 'manga-btn-dark w-full text-left px-3.5 py-3 text-base leading-snug';
+            b.textContent = `✓ ${opt}`;
+          } else {
+            SoundFX.shout();
+            b.className = 'manga-btn w-full text-left px-3.5 py-3 text-base leading-snug line-through opacity-75';
+            optBox.children[item.ans].className = 'manga-btn-dark w-full text-left px-3.5 py-3 text-base leading-snug';
+          }
+          fb.textContent = item.explain;
+          fb.classList.remove('hidden');
+          nextBtn.textContent = quizIdx === QUIZ_DATA.length - 1 ? '查看結果 ▶' : '下一題 ▶';
+          nextBtn.classList.remove('hidden');
+        };
+        optBox.appendChild(b);
+      });
+    }
+
+    document.getElementById('btn-quiz-next').addEventListener('click', () => {
+      SoundFX.click();
+      quizIdx++;
+      if (quizIdx < QUIZ_DATA.length) {
+        renderQuizQuestion();
+      } else {
+        const rate = Math.round((quizScore / QUIZ_DATA.length) * 100);
+        SoundFX.setBgmMood('release');
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-score').textContent = `${quizScore} / ${QUIZ_DATA.length}`;
+        document.getElementById('result-rate').textContent = `答對率 ${rate}%`;
+        document.getElementById('result-screen').classList.remove('hidden');
+      }
+    });
+
+    /**
+     * 事件綁定與啟動
+     */
+    document.getElementById('btn-start').addEventListener('click', () => {
+      SoundFX.init();
+      SoundFX.setBgmMood('lament');
+      SoundFX.click();
+      document.getElementById('title-screen').classList.add('hidden');
+      stepIndex = 0;
+      showStep();
+    });
+
+    document.getElementById('btn-next').addEventListener('click', onNextPressed);
+    document.getElementById('btn-close-vocab').addEventListener('click', () => {
+      document.getElementById('vocab-inline-box').classList.add('hidden');
+    });
+    document.getElementById('btn-audio').addEventListener('click', () => SoundFX.toggle());
+
+    function restartAll() {
+      SoundFX.init();
+      SoundFX.setBgmMood('lament');
+      SoundFX.click();
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      stepIndex = 0;
+      showStep();
+    }
+    document.getElementById('btn-restart').addEventListener('click', restartAll);
+
+    window.onload = function () {
+      resizeCanvas();
+      renderLoop();
+    };
+  </script>
+</body>
+</html>

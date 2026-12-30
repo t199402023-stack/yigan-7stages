@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>鎮南威麗村：養大秦得參</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入像素字體與易讀的繁體中文黑體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --px-border: #2a1d14;
+            --px-panel: #f5e6c8;
+            --px-panel-dark: #dcc195;
+            --px-accent: #8b3a2b;
+            --px-green: #4e8c3f;
+            --px-blue: #3b6ea5;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #1f1b18;
+            background-image:
+                linear-gradient(45deg, #27221e 25%, transparent 25%),
+                linear-gradient(-45deg, #27221e 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #27221e 75%),
+                linear-gradient(-45deg, transparent 75%, #27221e 75%);
+            background-size: 24px 24px;
+            background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+            color: var(--px-border);
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-pixel {
+            font-family: 'DotGothic16', 'Noto Sans TC', monospace;
+            letter-spacing: 0.04em;
+        }
+
+        /* 像素方塊邊框 */
+        .px-box {
+            border: 4px solid var(--px-border);
+            box-shadow:
+                inset -4px -4px 0px rgba(42, 29, 20, 0.18),
+                inset 4px 4px 0px rgba(255, 255, 255, 0.45),
+                0 6px 0px rgba(0, 0, 0, 0.32);
+        }
+
+        .px-btn {
+            border: 3px solid var(--px-border);
+            box-shadow:
+                inset -3px -3px 0px rgba(0, 0, 0, 0.22),
+                inset 3px 3px 0px rgba(255, 255, 255, 0.38),
+                0 4px 0px var(--px-border);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+        }
+
+        .px-btn:hover:not(:disabled) {
+            filter: brightness(1.06);
+        }
+
+        .px-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow:
+                inset -2px -2px 0px rgba(0, 0, 0, 0.2),
+                inset 2px 2px 0px rgba(255, 255, 255, 0.25),
+                0 1px 0px var(--px-border);
+        }
+
+        canvas#sandbox-canvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 進度條像素格紋 */
+        .px-bar-bg {
+            background-color: #3a2d24;
+            border: 2px solid #1b130e;
+            box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        @keyframes floatUpFade {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-pop {
+            animation: floatUpFade 0.28s ease-out forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .shake {
+            animation: shake 0.25s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center items-start md:py-5">
+
+    <!-- 手機直式沙盒主框架 -->
+    <div id="game-shell" class="w-full max-w-[480px] min-h-screen md:min-h-[820px] bg-[#e9d5b1] flex flex-col border-x-4 border-[#2a1d14] shadow-2xl relative overflow-x-hidden">
+
+        <!-- ================= 1. 頂部像素狀態欄 ================= -->
+        <header class="bg-[#3d2b1f] text-[#f9eed7] border-b-4 border-[#1b130e] px-3 py-2.5 sticky top-0 z-30">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                    <span id="stage-badge" class="font-pixel bg-[#d98a2b] text-[#2a1d14] text-xs font-bold px-2 py-0.5 border-2 border-[#1b130e]">
+                        序章‧準備開局
+                    </span>
+                    <span id="age-label" class="font-pixel text-sm font-bold tracking-wider">鎮南威麗村</span>
+                </div>
+                <button id="mute-btn" type="button" class="px-btn bg-[#5b4331] text-[#f9eed7] text-xs font-bold px-2.5 py-1 flex items-center gap-1 cursor-pointer">
+                    <span id="mute-icon">🔊</span>
+                    <span id="mute-text">音效開</span>
+                </button>
+            </div>
+
+            <!-- 四大數值條 -->
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
+                <!-- 家計銀錢 -->
+                <div class="flex items-center justify-between bg-[#2b1e15] border-2 border-[#1b130e] px-2 py-1">
+                    <span class="text-[#d9c3a3]">家計銀錢</span>
+                    <span id="stat-money" class="font-pixel font-bold text-[#ffd166] text-xs">$ 0.50</span>
+                </div>
+                <!-- 無力感指數 -->
+                <div class="flex items-center justify-between bg-[#2b1e15] border-2 border-[#1b130e] px-2 py-1">
+                    <span class="text-[#d9c3a3]">無力感</span>
+                    <span id="stat-helpless" class="font-pixel font-bold text-[#ff7575] text-xs">10%</span>
+                </div>
+                <!-- 體力 / 健康 -->
+                <div>
+                    <div class="flex justify-between mb-0.5 text-[10px]">
+                        <span class="text-[#e6d5b8]">體力／健康</span>
+                        <span id="stat-hp-text" class="font-pixel text-[#8ce072]">70%</span>
+                    </div>
+                    <div class="px-bar-bg h-2.5 w-full overflow-hidden">
+                        <div id="stat-hp-bar" class="h-full bg-[#5cb85c] transition-all duration-500" style="width: 70%"></div>
+                    </div>
+                </div>
+                <!-- 家庭幸福 -->
+                <div>
+                    <div class="flex justify-between mb-0.5 text-[10px]">
+                        <span class="text-[#e6d5b8]">家庭幸福</span>
+                        <span id="stat-happy-text" class="font-pixel text-[#7cc4ff]">45%</span>
+                    </div>
+                    <div class="px-bar-bg h-2.5 w-full overflow-hidden">
+                        <div id="stat-happy-bar" class="h-full bg-[#4a90d9] transition-all duration-500" style="width: 45%"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================= 2. 中央像素沙盒場景 Canvas ================= -->
+        <section class="relative w-full h-[210px] sm:h-[235px] bg-[#6bb6e8] border-b-4 border-[#2a1d14] overflow-hidden shrink-0">
+            <canvas id="sandbox-canvas"></canvas>
+            <!-- 場景角落標籤 -->
+            <div id="scene-tag" class="font-pixel absolute top-2 left-2 bg-[#2a1d14]/80 text-[#f9eed7] text-[11px] px-2 py-0.5 border border-[#f9eed7]/40 pointer-events-none">
+                晴朗農村‧鎮南威麗村
+            </div>
+        </section>
+
+        <!-- ================= 3. 下方互動操作區 ================= -->
+        <main class="flex-1 flex flex-col p-3.5 gap-3 bg-[#e9d5b1]">
+
+            <!-- (A) 開局封面面板 -->
+            <section id="screen-cover" class="flex-1 flex flex-col justify-between gap-3 animate-pop">
+                <div class="px-box bg-[#f5e6c8] p-4">
+                    <p class="font-pixel text-xs text-[#8b3a2b] font-bold mb-1">【像素沙盒‧殘酷養成】</p>
+                    <h1 class="font-pixel text-2xl font-black text-[#2a1d14] leading-tight mb-2">
+                        鎮南威麗村：<br>養大秦得參
+                    </h1>
+                    <p class="text-[13px] leading-relaxed text-[#423023] mb-3">
+                        歡迎來到賴和〈一桿「稱仔」〉未收錄的前傳！你將親自安排秦得參從 <strong>0 歲到 26 歲</strong> 的每日作息與人生抉擇。
+                    </p>
+                    <div class="bg-[#e8d1a7] border-2 border-[#2a1d14] p-2.5 text-xs leading-relaxed text-[#3a2a1d]">
+                        <span class="font-bold text-[#8b3a2b]">★ 遊戲提示：</span>
+                        努力打工、咬牙贌田、存錢看病——你能幫他改寫命運嗎？還是無論怎麼選，都會被這個時代推回 26 歲脾腫、尾衙恐惶的起點？
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center gap-2 pb-2">
+                    <button id="start-btn" type="button" class="px-btn w-full bg-[#4e8c3f] text-[#fff8e7] font-pixel text-lg font-bold py-3 tracking-widest cursor-pointer">
+                        ▶ 開始養大秦得參
+                    </button>
+                    <p class="text-[11px] text-[#5c4636]">共 6 個人生階段｜附原文金句與詞彙提示</p>
+                </div>
+            </section>
+
+            <!-- (B) 遊戲進行面板 -->
+            <section id="screen-game" class="hidden flex-1 flex-col gap-3">
+                <!-- 階段劇情描述卡 -->
+                <article class="px-box bg-[#f5e6c8] p-3.5 animate-pop">
+                    <div class="flex items-center justify-between border-b-2 border-[#2a1d14]/25 pb-1.5 mb-2">
+                        <h2 id="stage-title" class="font-pixel text-base font-black text-[#2a1d14]"></h2>
+                        <span id="stage-step" class="font-pixel text-[11px] bg-[#2a1d14] text-[#f5e6c8] px-1.5 py-0.5">1 / 6</span>
+                    </div>
+                    <p id="stage-desc" class="text-[13px] leading-relaxed text-[#3b2b1e]"></p>
+                </article>
+
+                <!-- 選項按鈕群 -->
+                <div id="choices-container" class="flex flex-col gap-2.5"></div>
+
+                <!-- 像素對話框／事件結果卡（選擇後出現） -->
+                <aside id="outcome-card" class="hidden px-box bg-[#2a1d14] text-[#f9eed7] p-3.5 animate-pop">
+                    <div class="flex items-center justify-between border-b border-[#f9eed7]/25 pb-1.5 mb-2">
+                        <span id="outcome-title" class="font-pixel text-sm font-bold text-[#ffd166]"></span>
+                        <span id="outcome-delta" class="font-pixel text-[11px] text-[#ff8787]"></span>
+                    </div>
+                    <p id="outcome-text" class="text-[13px] leading-relaxed text-[#f2e5cb] mb-2.5"></p>
+                    <div class="bg-[#3d2b1f] border-2 border-[#d98a2b]/60 px-2.5 py-2 text-xs leading-relaxed text-[#ffe3a3] mb-3">
+                        <span class="font-bold block mb-0.5">📜 原文金句／詞彙提示：</span>
+                        <span id="outcome-quote"></span>
+                    </div>
+                    <button id="next-stage-btn" type="button" class="px-btn w-full bg-[#d98a2b] text-[#2a1d14] font-pixel text-sm font-bold py-2.5 tracking-widest cursor-pointer">
+                        進入下一階段 ▸
+                    </button>
+                </aside>
+            </section>
+
+            <!-- (C) 結算：人生總帳／原著對照卡 -->
+            <section id="screen-result" class="hidden flex-1 flex-col gap-3 animate-pop pb-4">
+                <div class="px-box bg-[#8b3a2b] text-[#fff6e3] p-4 text-center">
+                    <p class="font-pixel text-[11px] text-[#ffd166] tracking-widest mb-1">人生總帳‧最終結算</p>
+                    <h2 class="font-pixel text-xl font-black leading-snug">
+                        你以為這是一款養成遊戲？<br>其實你養出的就是原著裡的秦得參！
+                    </h2>
+                </div>
+
+                <!-- 最終數值快照 -->
+                <div class="px-box bg-[#f5e6c8] p-3 grid grid-cols-4 gap-1.5 text-center">
+                    <div>
+                        <span class="text-[10px] text-[#5c4636] block">銀錢</span>
+                        <span id="res-money" class="font-pixel text-sm font-bold text-[#8b3a2b]">$0.10</span>
+                    </div>
+                    <div class="border-l border-[#2a1d14]/25">
+                        <span class="text-[10px] text-[#5c4636] block">健康</span>
+                        <span id="res-hp" class="font-pixel text-sm font-bold text-[#8b3a2b]">20%</span>
+                    </div>
+                    <div class="border-l border-[#2a1d14]/25">
+                        <span class="text-[10px] text-[#5c4636] block">幸福</span>
+                        <span id="res-happy" class="font-pixel text-sm font-bold text-[#3b6ea5]">15%</span>
+                    </div>
+                    <div class="border-l border-[#2a1d14]/25">
+                        <span class="text-[10px] text-[#5c4636] block">無力感</span>
+                        <span id="res-helpless" class="font-pixel text-sm font-bold text-[#8b3a2b]">100%</span>
+                    </div>
+                </div>
+
+                <!-- 核心主旨卡片 -->
+                <div class="px-box bg-[#2a1d14] text-[#f9eed7] p-3.5 text-[13px] leading-relaxed">
+                    <p class="font-pixel text-[#ffd166] font-bold mb-1">★ 核心主旨</p>
+                    <p>
+                        <strong>不是秦得參不努力</strong>，是日治殖民體制與貧困結構（地主轉租、製糖會社搶地抬高租聲、病魔與昂貴西醫、尾衙停工）讓底層農民<strong>怎麼選都贏不了這場遊戲</strong>。
+                    </p>
+                </div>
+
+                <!-- 並排對照：你的選擇紀錄 vs 賴和原著宿命 -->
+                <div class="px-box bg-[#f5e6c8] p-3">
+                    <h3 class="font-pixel text-sm font-bold border-b-2 border-[#2a1d14] pb-1 mb-2">
+                        你的選擇紀錄 vs 賴和原著宿命
+                    </h3>
+                    <div id="compare-list" class="flex flex-col gap-2 max-h-64 overflow-y-auto pr-1 text-xs"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. 六階段殘酷養成劇本（對應賴和原文前文）
+           ========================================================= */
+        const STAGES = [
+            {
+                id: 1,
+                badge: "階段 1 / 6",
+                ageLabel: "童年 0–8 歲",
+                title: "父逝家貧與招贅後父",
+                sceneTag: "晴朗農村‧鎮南威麗村",
+                skyTheme: "sunny",
+                spriteMode: "child",
+                desc: "秦得參一出生父親便過世，只留母子倆。富戶業主想把田收回去，鄰居做媒幫母親招贅了一位後父，但後父只把母親當機器，得參常挨打罵。你會安排他怎麼過童年？",
+                choices: [
+                    {
+                        label: "織草鞋、養雞鴨幫母親貼補家用",
+                        sub: "勤勞耐苦，幫忙分擔生計",
+                        outcomeTitle: "勉強度過近於似人的生活",
+                        outcomeText: "母子倆日夜織草鞋、畜雞鴨、養豚，總算沒餓死，但後父依然不管家、動不動打罵。這段童年沒有童話，只有提早學會忍耐。",
+                        quote: "原文：「幸他母親，耐勞苦、會打算，自己織草鞋、蓄雞鴨、養豚，辛辛苦苦，始能度那近於似人的生活。」",
+                        floatText: "挨打罵 幸福↓",
+                        deltas: { money: 0.2, hp: -8, happy: -10, helpless: 12 },
+                        fate: "業主轉租，母親招贅後父常挨打罵，只能靠織草鞋與養禽畜勉強糊口。"
+                    },
+                    {
+                        label: "去求富戶業主繼續把田租給我們",
+                        sub: "試著保住父親留下的耕地",
+                        outcomeTitle: "失敗！富戶轉租給別人了",
+                        outcomeText: "業主冷冷一笑：「多得幾斗租穀我就租給別人，誰管你們孤兒寡母？」求情完全沒用，母子生路差點斷絕，最後母親還是得招贅後父度日。",
+                        quote: "詞彙「贌（ㄆㄨˊ）」：承租田地。原文：「業主多得幾斗租穀，就轉租給別人。」",
+                        floatText: "租不到地！",
+                        deltas: { money: -0.2, hp: -5, happy: -15, helpless: 18 },
+                        fate: "富戶業主為了多得幾斗租穀就轉租，求情無效，母子生路幾乎絕望。"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                badge: "階段 2 / 6",
+                ageLabel: "9 歲",
+                title: "小小牧童與長工生涯",
+                sceneTag: "晴朗農村‧放牛長工",
+                skyTheme: "sunny",
+                spriteMode: "herd",
+                desc: "才 9 歲，母親不得不送得參去替人家看牛、做長工。這時候後父已經不大顧家，得參小小的肩膀要開始扛起免於凍餒的重擔。",
+                choices: [
+                    {
+                        label: "早起牽牛吃草，乖乖做長工賺飯吃",
+                        sub: "換取溫飽，不讓母親操心",
+                        outcomeTitle: "免於凍餒，但童年徹底結束",
+                        outcomeText: "風吹日曬跟著水牛走，手腳長滿繭，好不容易才免於挨餓受凍的威脅。9 歲的你學會的第一課，就是「活下來比什麼都重要」。",
+                        quote: "詞彙「凍餒（ㄉㄨㄥˋ ㄋㄟˇ）」：受凍挨餓。原文：「自己的勞力，經已可免凍餒的威脅。」",
+                        floatText: "勞力換溫飽",
+                        deltas: { money: 0.4, hp: -10, happy: -8, helpless: 10 },
+                        fate: "9 歲去替人家看牛做長工，靠自己勞力勉強免於受凍挨餓。"
+                    },
+                    {
+                        label: "偷偷跟別家多討一點口糧與零用錢",
+                        sub: "想幫家裡多攢幾文錢",
+                        outcomeTitle: "被東家喝斥，只能吞下委屈",
+                        outcomeText: "東家板起臉：「有口飯吃就不錯了，還想多要？」後父又不管家，最後你還是得默默牽著牛繼續做工，一天都不能歇。",
+                        quote: "原文：「好容易，到得參九歲的那一年，他母就遣他，去替人家看牛，做長工。」",
+                        floatText: "遭喝斥 體力↓",
+                        deltas: { money: 0.25, hp: -12, happy: -10, helpless: 14 },
+                        fate: "長工薪資微薄，只能低頭忍氣吞聲，勉強維持基本生計。"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                badge: "階段 3 / 6",
+                ageLabel: "16 歲",
+                title: "製糖會社搶地風暴",
+                sceneTag: "黃昏蔗田‧製糖會社煙囪",
+                skyTheme: "sugar",
+                spriteMode: "youth",
+                desc: "得參 16 歲，母親叫他辭去長工回家，想「贌」幾畝田來耕作。沒想到「製糖會社」為了暴利抬高租聲搶地，連有良心的業主也要同樣高價！",
+                choices: [
+                    {
+                        label: "咬牙向業主贌田，自己種穀子",
+                        sub: "以為靠勤勞就能翻身",
+                        outcomeTitle: "失敗！租聲同會社一樣高",
+                        outcomeText: "製糖會社財大氣粗，直接加高「租聲」把田全包走了！你連半畝田都租不到，只能乖乖回家等散工做。",
+                        quote: "詞彙「租聲」：田地租金。原文：「會社就加上租聲向業主爭贌……得參就租不到田地。」",
+                        floatText: "會社搶地！",
+                        deltas: { money: -0.1, hp: -5, happy: -12, helpless: 18 },
+                        fate: "製糖會社抬高租聲向業主爭贌，農民根本租不到田地。"
+                    },
+                    {
+                        label: "乾脆進製糖會社當勞工領薪水",
+                        sub: "至少有個固定工作？",
+                        outcomeTitle: "母親攔住：「那跟牛馬一樣！」",
+                        outcomeText: "母親紅著眼搖頭：「進會社做勞工，就像被當成牛馬一樣剝奪，媽媽絕對不肯！」你只能留在家裡等散工喚你。",
+                        quote: "原文：「若做會社的勞工呢，有同牛馬一樣，他母親又不肯，只在家裡，等著做些散工。」",
+                        floatText: "剝削如牛馬",
+                        deltas: { money: 0.1, hp: -8, happy: -8, helpless: 16 },
+                        fate: "會社勞工如牛馬受剝奪，母親不捨，只能回家等做散工。"
+                    },
+                    {
+                        label: "留在家等著做散工，靠氣力賺錢",
+                        sub: "勤敏肯拚，挑重活也接",
+                        outcomeTitle: "暫時比長工多賺一點，卻伏下隱憂",
+                        outcomeText: "幸好得參氣力大、做事勤敏，天天有人喚他工作，總算比做長工輕鬆些、錢也多一點，但沒田沒保障，一切都只是拿健康在換。",
+                        quote: "原文：「因他的氣力大，做事勤敏，就每天有人喚他工作……勞力輕省，得錢又多。」",
+                        floatText: "散工 +$0.8",
+                        deltas: { money: 0.8, hp: -6, happy: 8, helpless: 8 },
+                        fate: "靠氣力大與勤敏做散工，加上母親刻儉，暫時漸漸積下些錢。"
+                    }
+                ]
+            },
+            {
+                id: 4,
+                badge: "階段 4 / 6",
+                ageLabel: "18–21 歲",
+                title: "成家得子與母親離世",
+                sceneTag: "黃昏轉陰‧幸福稍縱即逝",
+                skyTheme: "sugar",
+                spriteMode: "father",
+                desc: "靠著母親三年來的節儉，18 歲這年終於娶了種田的女兒為妻，夫妻協力下田。21 歲生下長子，母親臉上終露笑容——但二十年的勞苦，卻讓她突然倒下。",
+                choices: [
+                    {
+                        label: "與妻子加倍下田，盼母親能享清福",
+                        sub: "希望讓媽媽安心養老",
+                        outcomeTitle: "母親滿足微笑，卻悄然離世",
+                        outcomeText: "看見孫子誕生，母親心裡責任感一鬆，二十年透支的身體再也撐不住，病臥幾天便微笑著走了。得參的幸福，也隨著母親一併失去。",
+                        quote: "原文：「可憐的得參，他的幸福，已和他慈愛的母親，一併失去。」",
+                        floatText: "幸福大幅 ↓",
+                        deltas: { money: -0.5, hp: -8, happy: -25, helpless: 16 },
+                        fate: "21 歲得子後，母親因二十年勞苦與責任心鬆弛而病逝。"
+                    },
+                    {
+                        label: "減少外出做工，留在床前照顧母親",
+                        sub: "多陪母親說說話",
+                        outcomeTitle: "還是留不住操勞一生的母親",
+                        outcomeText: "減少做工讓家裡手頭更緊，但仍無法逆轉母親長年的過勞。她面帶滿足的容貌離開了，留下名義上已不相干的後父與沉重的家計。",
+                        quote: "原文：「病臥幾天，她面上現著十分滿足、快樂的樣子歸到天國去了。」",
+                        floatText: "喪母 -$0.7",
+                        deltas: { money: -0.7, hp: -5, happy: -22, helpless: 18 },
+                        fate: "母親仍舊病逝，後父各不相干，全家重擔瞬間壓在得參肩上。"
+                    }
+                ]
+            },
+            {
+                id: 5,
+                badge: "階段 5 / 6",
+                ageLabel: "22–25 歲",
+                title: "過勞染瘧疾與昂貴西醫",
+                sceneTag: "陰雨破屋‧病魔與脾腫",
+                skyTheme: "rain",
+                spriteMode: "sick",
+                desc: "翌年又生一女，妻子必須在家帶小孩無法下田，收入減半！得參只得加倍工作，在早季收穫時患上瘧疾、忽冷忽熱。你要怎麼替他治病？",
+                choices: [
+                    {
+                        label: "咬牙請西醫診治",
+                        sub: "花大錢買藥，盼能快點好",
+                        outcomeTitle: "太貴了！三天工作不夠吃一服藥",
+                        outcomeText: "看一次西醫竟花掉兩塊多錢！腳手還沒恢復，得參就怕耽誤農忙硬去下田，當晚寒熱再發，再也不敢請西醫了。",
+                        quote: "原文：「才診過一次西醫，花去兩塊多錢……三天的工作，還不夠吃一服藥，那得那麼些錢花？」",
+                        floatText: "-$2.00！",
+                        deltas: { money: -2.0, hp: -16, happy: -10, helpless: 20 },
+                        fate: "診一次西醫花兩塊多，不敢再去，寒熱再發拖成脾腫。"
+                    },
+                    {
+                        label: "硬撐下田工作，省下醫藥費",
+                        sub: "只要能做工就有錢賺",
+                        outcomeTitle: "當晚寒熱再發，癱在床上起不來",
+                        outcomeText: "白天勉強下田，晚上睡到半夜發高燒發冷，隔天徹底離不開床。最後還是得改喝不用錢的青草湯，拖了好幾個月，肚子已鼓得發脹。",
+                        quote: "原文：「到晚上回家，就覺得有點不好過，睡到夜半，寒熱再發起來，翌天已不能離床。」",
+                        floatText: "病倒！體力↓↓",
+                        deltas: { money: -0.4, hp: -22, happy: -12, helpless: 22 },
+                        fate: "勤勉硬撐下田導致病情惡化，最終仍落下脾腫後遺症。"
+                    },
+                    {
+                        label: "煎不用錢的青草藥與便宜漢藥",
+                        sub: "窮人唯一負擔得起的辦法",
+                        outcomeTitle: "不發作寒熱了，卻落下「脾腫」",
+                        outcomeText: "隔兩三天發一回寒熱，苦熬了好幾個月才停，但腹部已經脹滿（脾腫）！妻子被迫外出做工，孩子在家哭聲與你的呻吟聲相和，一天只剩一兩餐。",
+                        quote: "詞彙「脾腫」：瘧疾等引起的脾臟腫大，腹部脹滿。原文：「經過有好幾個月，纔不再發作。但腹已很脹滿。」",
+                        floatText: "腹脹脾腫！",
+                        deltas: { money: -0.3, hp: -18, happy: -14, helpless: 20 },
+                        fate: "服青草藥與漢藥數月後才停發，卻落下脾腫腹脹，全家營養不良。"
+                    }
+                ]
+            },
+            {
+                id: 6,
+                badge: "階段 6 / 6",
+                ageLabel: "26 歲‧年末尾衙",
+                title: "尾衙找不到工作與除夕恐惶",
+                sceneTag: "歲末寒風‧尾衙街頭",
+                skyTheme: "winter",
+                spriteMode: "anxious",
+                desc: "一直熬到年末，得參才能做些輕工。眼看「尾衙」到了，卻找不到合適工作；一到新春萬事停辦半個月，連做工機會都沒有，家裡急需積蓄新春半個月食糧！",
+                choices: [
+                    {
+                        label: "拖著脾腫病體，四處詢問有沒有輕工",
+                        sub: "哪怕只賺幾角錢也好",
+                        outcomeTitle: "寒風中處處碰壁，新春將至怎麼辦？",
+                        outcomeText: "農忙早已結束、頭家都準備歇業過年了，沒人需要一個大病初癒、肚子脹滿的散工。只剩分外煩惱與恐惶——這就是〈一桿「稱仔」〉課文的起點！",
+                        quote: "詞彙「尾衙」：農曆十二月十六日（尾牙）。原文：「若一至新春，萬事停辦了，更沒有做工的機會……分外煩惱而恐惶了。」",
+                        floatText: "無力感 MAX！",
+                        deltas: { money: -0.1, hp: -8, happy: -10, helpless: 25 },
+                        fate: "尾衙找不到相應工作，急需積蓄新春半個月食糧，無奈走上借金花、借稱仔賣菜之路。"
+                    },
+                    {
+                        label: "回家嘆氣發愁，盤算新春半個月食糧",
+                        sub: "想向人借錢，又心地坦白不敢開口",
+                        outcomeTitle: "無路可退，正準備典當金花賣生菜…",
+                        outcomeText: "孩子營養不良，家裡快斷糧。心地坦白又怕向人告借的你，正一步步走向借「金花」典當、借「新稱仔」上街賣菜的悲劇命運。",
+                        quote: "原文：「所以須積蓄些新春半個月的食糧，得參的心裡，因此就分外煩惱而恐惶了。」",
+                        floatText: "接軌課文起點",
+                        deltas: { money: 0.0, hp: -5, happy: -12, helpless: 25 },
+                        fate: "心裡分外煩惱而恐惶，最終被迫請妻子回娘家借金花典當籌資賣生菜。"
+                    }
+                ]
+            }
+        ];
+
+        /* =========================================================
+           2. 狀態管理與 Web Audio API 簡易像素風音效
+           ========================================================= */
+        const state = {
+            stageIdx: 0,
+            money: 0.50,
+            hp: 70,
+            happy: 45,
+            helpless: 10,
+            muted: false,
+            chosenInStage: false,
+            history: [],
+            skyTheme: "sunny",
+            spriteMode: "child",
+            actionBounce: 0,
+            angelAnim: null
+        };
+
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        /* =========================================================
+           2b. 苦情台語小調風格 8-bit 晶片音樂 BGM（A 小調五聲／82 BPM）
+           ========================================================= */
+        const bgm = {
+            timer: null,
+            step: 0,
+            playing: false,
+            softMode: false,
+            notes: {
+                A2: 110.00, C3: 130.81, D3: 146.83, E3: 164.81, G3: 196.00,
+                A3: 220.00, C4: 261.63, D4: 293.66, E4: 329.63, G4: 392.00,
+                A4: 440.00, C5: 523.25, D5: 587.33, E5: 659.25,
+                R: 0
+            },
+            melody: [
+                'E4', 'E4', 'D4', 'C4', 'A3', 'R',  'C4', 'D4',
+                'E4', 'R',  'G4', 'E4', 'D4', 'R',  'R',  'R',
+                'A4', 'A4', 'G4', 'E4', 'D4', 'C4', 'D4', 'E4',
+                'C4', 'R',  'D4', 'C4', 'A3', 'R',  'R',  'R',
+                'C4', 'D4', 'E4', 'G4', 'A4', 'R',  'G4', 'E4',
+                'D4', 'C4', 'D4', 'E4', 'E4', 'R',  'R',  'R',
+                'A4', 'R',  'G4', 'E4', 'D4', 'C4', 'A3', 'C4',
+                'D4', 'C4', 'A3', 'G3', 'A3', 'R',  'R',  'R'
+            ],
+            bass: [
+                'A2', 'E3', 'A3', 'E3', 'A2', 'E3', 'A3', 'E3',
+                'G3', 'D3', 'E3', 'D3', 'D3', 'A2', 'D3', 'R',
+                'A2', 'E3', 'A3', 'E3', 'C3', 'G3', 'C4', 'G3',
+                'D3', 'A2', 'E3', 'G3', 'A2', 'E3', 'A2', 'R',
+                'C3', 'G3', 'C4', 'G3', 'A2', 'E3', 'A3', 'E3',
+                'D3', 'A2', 'D3', 'A2', 'E3', 'G3', 'E3', 'R',
+                'A2', 'E3', 'A3', 'E3', 'D3', 'A2', 'C3', 'A2',
+                'D3', 'A2', 'E3', 'G3', 'A2', 'E3', 'A2', 'R'
+            ]
+        };
+
+        function playBgmTone(freq, duration, waveType, peakGain, withVibrato) {
+            if (!audioCtx || !freq) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = waveType;
+            osc.frequency.setValueAtTime(freq, now);
+
+            // 加入輕微顫音（vibrato）營造苦情小調韻味
+            if (withVibrato) {
+                const lfo = audioCtx.createOscillator();
+                const lfoGain = audioCtx.createGain();
+                lfo.type = 'sine';
+                lfo.frequency.setValueAtTime(5.2, now);
+                lfoGain.gain.setValueAtTime(freq * 0.012, now);
+                lfo.connect(lfoGain);
+                lfoGain.connect(osc.frequency);
+                lfo.start(now);
+                lfo.stop(now + duration);
+            }
+
+            const vol = bgm.softMode ? peakGain * 0.6 : peakGain;
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        }
+
+        function startBgm(soft = false) {
+            bgm.softMode = soft;
+            if (state.muted) return;
+            ensureAudio();
+            if (!audioCtx || bgm.playing) return;
+
+            bgm.playing = true;
+            const stepMs = Math.round((60 / 82) * 1000 * 0.5); // 82 BPM 八分音符
+
+            const tick = () => {
+                if (!bgm.playing || state.muted) return;
+                const idx = bgm.step % bgm.melody.length;
+                const melFreq = bgm.notes[bgm.melody[idx]] || 0;
+                const bassFreq = bgm.notes[bgm.bass[idx]] || 0;
+
+                if (melFreq > 0) {
+                    playBgmTone(melFreq, (stepMs / 1000) * 1.65, 'square', 0.042, true);
+                }
+                if (bassFreq > 0) {
+                    playBgmTone(bassFreq, (stepMs / 1000) * 1.15, 'triangle', 0.065, false);
+                }
+                bgm.step += 1;
+            };
+
+            tick();
+            bgm.timer = setInterval(tick, stepMs);
+        }
+
+        function stopBgm() {
+            bgm.playing = false;
+            if (bgm.timer) {
+                clearInterval(bgm.timer);
+                bgm.timer = null;
+            }
+        }
+
+        function playSfx(type) {
+            if (state.muted) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'warn') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.18);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } else if (type === 'grow') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(330, now);
+                    osc.frequency.setValueAtTime(440, now + 0.07);
+                    osc.frequency.setValueAtTime(587, now + 0.14);
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.start(now);
+                    osc.stop(now + 0.24);
+                } else if (type === 'sad') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(185, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.45);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+                    osc.start(now);
+                    osc.stop(now + 0.48);
+                }
+            } catch (e) {
+                // 靜默處理瀏覽器音訊限制
+            }
+        }
+
+        /* =========================================================
+           3. HTML5 Canvas 像素沙盒動態場景繪製
+           ========================================================= */
+        const canvas = document.getElementById('sandbox-canvas');
+        const ctx = canvas.getContext('2d');
+        const floaters = [];
+        let animFrame = 0;
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = Math.max(320, Math.floor(rect.width));
+            canvas.height = Math.max(180, Math.floor(rect.height));
+            ctx.imageSmoothingEnabled = false;
+        }
+
+        function spawnFloater(text, color = '#ffd166') {
+            floaters.push({
+                text,
+                x: canvas.width * 0.52,
+                y: canvas.height * 0.48,
+                vy: -0.9,
+                life: 85,
+                maxLife: 85,
+                color
+            });
+            state.actionBounce = 14;
+        }
+
+        function triggerAngelMom() {
+            state.angelAnim = {
+                x: Math.floor(canvas.width * 0.62),
+                y: Math.floor(canvas.height * 0.64),
+                vy: -0.58,
+                t: 0,
+                life: 240,
+                maxLife: 240
+            };
+        }
+
+        function drawRect(x, y, w, h, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+        }
+
+        function drawAngelMom() {
+            const a = state.angelAnim;
+            if (!a) return;
+            a.t += 1;
+            a.y += a.vy;
+            a.life -= 1;
+
+            const alpha = a.life > 60 ? 1 : Math.max(0, a.life / 60);
+            const x = Math.floor(a.x + Math.sin(a.t * 0.08) * 6);
+            const y = Math.floor(a.y);
+            const flap = Math.sin(a.t * 0.28) * 3;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+
+            // 金色與白色柔光粒子
+            for (let i = 0; i < 4; i++) {
+                drawRect(
+                    x + 10 + Math.sin(a.t * 0.14 + i * 1.7) * 20,
+                    y + 6 + ((a.t * 0.9 + i * 14) % 34),
+                    3,
+                    3,
+                    i % 2 === 0 ? '#fde047' : '#ffffff'
+                );
+            }
+
+            // 會拍動的白色像素翅膀
+            drawRect(x - 14, y - 6 + flap, 12, 8, '#ffffff');
+            drawRect(x - 18, y - 2 + flap, 6, 5, '#e2e8f0');
+            drawRect(x + 22, y - 6 - flap, 12, 8, '#ffffff');
+            drawRect(x + 32, y - 2 - flap, 6, 5, '#e2e8f0');
+
+            // 天使長袍
+            drawRect(x + 2, y - 2, 16, 18, '#dbeafe');
+            drawRect(x + 4, y + 14, 12, 4, '#bfdbfe');
+
+            // 臉與頭髮
+            drawRect(x + 2, y - 18, 16, 16, '#f6cfb0');
+            drawRect(x + 2, y - 20, 16, 5, '#3b2f2f');
+            drawRect(x + 15, y - 19, 5, 5, '#3b2f2f');
+
+            // 眼睛與微笑
+            drawRect(x + 5, y - 12, 3, 2, '#2a1d14');
+            drawRect(x + 12, y - 12, 3, 2, '#2a1d14');
+            drawRect(x + 7, y - 7, 2, 2, '#8b3a2b');
+            drawRect(x + 9, y - 6, 2, 2, '#8b3a2b');
+            drawRect(x + 11, y - 7, 2, 2, '#8b3a2b');
+
+            // 金色光環
+            drawRect(x + 1, y - 28, 18, 3, '#fde047');
+            drawRect(x + 4, y - 30, 12, 2, '#fef08a');
+            drawRect(x + 4, y - 25, 12, 2, '#eab308');
+
+            ctx.restore();
+
+            if (a.life <= 0) state.angelAnim = null;
+        }
+
+        function drawSandboxScene() {
+            animFrame += 1;
+            const w = canvas.width;
+            const h = canvas.height;
+            const groundY = Math.floor(h * 0.72);
+            const theme = state.skyTheme;
+
+            // --- 天空色彩 ---
+            if (theme === 'sunny') {
+                drawRect(0, 0, w, groundY, '#68b7e8');
+                drawRect(0, groundY - 36, w, 36, '#9cd4f5');
+                // 像素太陽
+                drawRect(w - 72, 20, 32, 32, '#ffd94a');
+                drawRect(w - 68, 24, 24, 24, '#fff199');
+                // 漂浮白雲
+                const cx = (animFrame * 0.25) % (w + 100) - 80;
+                drawRect(cx, 32, 48, 12, '#ffffff');
+                drawRect(cx + 12, 22, 26, 12, '#ffffff');
+                drawRect((cx + 220) % (w + 90) - 60, 50, 40, 10, '#f4fbff');
+            } else if (theme === 'sugar') {
+                // 黃昏蔗田＋製糖會社煙囪
+                drawRect(0, 0, w, groundY, '#d97a4a');
+                drawRect(0, groundY - 46, w, 46, '#f2a861');
+                drawRect(w - 92, 42, 30, 30, '#ffae42');
+                // 遠方製糖會社廠房與煙囪
+                drawRect(w * 0.58, groundY - 58, 96, 58, '#4a3d3b');
+                drawRect(w * 0.64, groundY - 102, 16, 44, '#362d2b');
+                drawRect(w * 0.72, groundY - 88, 14, 30, '#362d2b');
+                // 煙囪黑煙
+                const smokeOff = Math.floor((animFrame * 0.4) % 24);
+                drawRect(w * 0.64 - 4 + smokeOff * 0.5, groundY - 118 - smokeOff * 0.4, 18, 12, 'rgba(60,55,55,0.65)');
+                drawRect(w * 0.64 + 12 + smokeOff * 0.7, groundY - 130 - smokeOff * 0.5, 22, 12, 'rgba(60,55,55,0.45)');
+                // 甘蔗排
+                for (let sx = w * 0.52; sx < w; sx += 12) {
+                    drawRect(sx, groundY - 26, 4, 26, '#5c7c32');
+                    drawRect(sx - 2, groundY - 30, 8, 6, '#769c3e');
+                }
+            } else if (theme === 'rain') {
+                drawRect(0, 0, w, groundY, '#495866');
+                drawRect(0, groundY - 35, w, 35, '#607182');
+                // 烏雲
+                drawRect(20, 14, 110, 18, '#2f3842');
+                drawRect(180, 22, 130, 18, '#2a323b');
+            } else {
+                // winter 尾衙寒風
+                drawRect(0, 0, w, groundY, '#7e8994');
+                drawRect(0, groundY - 38, w, 38, '#a6aeb5');
+                // 遠處冷灰屋簷
+                drawRect(w * 0.62, groundY - 54, 110, 54, '#595e63');
+                drawRect(w * 0.60, groundY - 62, 118, 10, '#3a3e42');
+                drawRect(w * 0.68, groundY - 34, 20, 34, '#2b2e31');
+            }
+
+            // --- Minecraft / 星露谷風格像素方塊草地與農田 ---
+            const tile = 18;
+            for (let gx = 0; gx < w; gx += tile) {
+                const topGrass = theme === 'winter' ? '#6d7a5e' : (theme === 'rain' ? '#3d6938' : '#58a142');
+                const topHighlight = theme === 'winter' ? '#818f71' : (theme === 'rain' ? '#4d7d47' : '#73bf52');
+                drawRect(gx, groundY, tile, 8, topGrass);
+                drawRect(gx, groundY, tile - 2, 3, topHighlight);
+                drawRect(gx, groundY + 8, tile, h - groundY, '#734b2b');
+                drawRect(gx + 3, groundY + 14, 5, 4, '#5e3c22');
+                drawRect(gx + 10, groundY + 26, 6, 4, '#875935');
+            }
+
+            // --- 左側像素小木屋 ---
+            const houseX = 18;
+            const houseY = groundY - 56;
+            drawRect(houseX, houseY + 16, 66, 40, theme === 'rain' ? '#806852' : '#a8845c');
+            drawRect(houseX + 24, houseY + 30, 18, 26, '#4d321f'); // 木門
+            drawRect(houseX + 6, houseY + 26, 12, 12, theme === 'rain' ? '#e5c158' : '#527c9c'); // 窗
+            // 屋頂方塊
+            drawRect(houseX - 6, houseY + 10, 78, 8, '#7a3c24');
+            drawRect(houseX + 4, houseY + 2, 58, 8, '#8f472b');
+            drawRect(houseX + 16, houseY - 6, 34, 8, '#a15233');
+
+            // --- 右側像素小物件（依階段變化） ---
+            if (state.spriteMode === 'herd') {
+                // 9 歲放牛：像素水牛
+                const ox = Math.floor(w * 0.66);
+                const oy = groundY - 26;
+                drawRect(ox, oy, 36, 18, '#545b61');
+                drawRect(ox + 28, oy - 6, 14, 14, '#545b61');
+                drawRect(ox + 32, oy - 10, 4, 4, '#d9d9d9'); // 牛角
+                drawRect(ox + 4, oy + 18, 6, 8, '#3b4045');
+                drawRect(ox + 26, oy + 18, 6, 8, '#3b4045');
+            }
+
+            // --- 中央主角：像素秦得參 ---
+            const bounce = state.actionBounce > 0
+                ? Math.sin(state.actionBounce * 0.6) * 6
+                : Math.sin(animFrame * 0.08) * 1.6;
+            if (state.actionBounce > 0) state.actionBounce -= 1;
+
+            const px = Math.floor(w * 0.44);
+            const py = Math.floor(groundY + bounce);
+
+            // 影子
+            drawRect(px - 4, groundY - 2, 30, 5, 'rgba(0,0,0,0.28)');
+
+            // 依年齡決定身高與身形
+            const isChild = state.spriteMode === 'child' || state.spriteMode === 'herd';
+            const bodyH = isChild ? 16 : 24;
+            const bodyW = state.spriteMode === 'sick' ? 24 : 20; // 脾腫腹部鼓起
+            const shirtColor = state.spriteMode === 'sick' || state.spriteMode === 'anxious' ? '#6c757d' : '#4a6fa5';
+            const pantsColor = '#3a2d24';
+
+            // 雙腳
+            drawRect(px + 2, py - 10, 6, 10, pantsColor);
+            drawRect(px + 12, py - 10, 6, 10, pantsColor);
+            // 身體
+            drawRect(px + (20 - bodyW) / 2, py - 10 - bodyH, bodyW, bodyH, shirtColor);
+            if (state.spriteMode === 'sick') {
+                // 突出腫脹腹部視覺暗示
+                drawRect(px - 3, py - 22, 26, 12, '#7d858c');
+            }
+            // 頭
+            const headY = py - 10 - bodyH - 18;
+            drawRect(px + 1, headY, 18, 18, '#f0c49a');
+            // 眼睛
+            drawRect(px + 5, headY + 7, 3, 3, '#2a1d14');
+            drawRect(px + 12, headY + 7, 3, 3, '#2a1d14');
+            // 斗笠（農夫／青年／牧童）
+            if (state.spriteMode === 'herd' || state.spriteMode === 'youth' || state.spriteMode === 'father') {
+                drawRect(px - 8, headY - 3, 36, 5, '#d9b56a');
+                drawRect(px - 2, headY - 8, 24, 5, '#c49d4f');
+                drawRect(px + 6, headY - 12, 8, 4, '#b0893e');
+            } else {
+                // 頭髮
+                drawRect(px + 1, headY - 2, 18, 5, '#2b2019');
+            }
+
+            // 21 歲抱子
+            if (state.spriteMode === 'father') {
+                drawRect(px + 18, py - 26, 10, 12, '#e89090');
+                drawRect(px + 19, py - 32, 8, 8, '#f2cca7');
+            }
+
+            // 階段 4 喪母後：媽媽天使升天動畫
+            drawAngelMom();
+
+            // 雨絲 / 寒風線
+            if (theme === 'rain') {
+                ctx.fillStyle = 'rgba(210, 230, 245, 0.72)';
+                for (let i = 0; i < 24; i++) {
+                    const rx = (i * 37 + animFrame * 3) % w;
+                    const ry = (i * 53 + animFrame * 6) % groundY;
+                    ctx.fillRect(rx, ry, 2, 9);
+                }
+            } else if (theme === 'winter') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                for (let i = 0; i < 10; i++) {
+                    const wx = w - ((i * 55 + animFrame * 3.5) % (w + 60));
+                    const wy = 20 + (i * 17) % (groundY - 25);
+                    ctx.fillRect(wx, wy, 22, 2);
+                }
+            }
+
+            // --- 漂浮提示文字 ---
+            for (let i = floaters.length - 1; i >= 0; i--) {
+                const f = floaters[i];
+                f.y += f.vy;
+                f.life -= 1;
+                const alpha = Math.max(0, f.life / f.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.font = 'bold 14px "DotGothic16", "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#2a1d14';
+                ctx.fillText(f.text, f.x + 2, f.y + 2);
+                ctx.fillStyle = f.color;
+                ctx.fillText(f.text, f.x, f.y);
+                ctx.restore();
+                if (f.life <= 0) floaters.splice(i, 1);
+            }
+
+            requestAnimationFrame(drawSandboxScene);
+        }
+
+        /* =========================================================
+           4. DOM 參照與介面更新
+           ========================================================= */
+        const stageBadgeEl = document.getElementById('stage-badge');
+        const ageLabelEl = document.getElementById('age-label');
+        const sceneTagEl = document.getElementById('scene-tag');
+        const statMoneyEl = document.getElementById('stat-money');
+        const statHelplessEl = document.getElementById('stat-helpless');
+        const statHpTextEl = document.getElementById('stat-hp-text');
+        const statHpBarEl = document.getElementById('stat-hp-bar');
+        const statHappyTextEl = document.getElementById('stat-happy-text');
+        const statHappyBarEl = document.getElementById('stat-happy-bar');
+
+        const screenCover = document.getElementById('screen-cover');
+        const screenGame = document.getElementById('screen-game');
+        const screenResult = document.getElementById('screen-result');
+
+        const stageTitleEl = document.getElementById('stage-title');
+        const stageStepEl = document.getElementById('stage-step');
+        const stageDescEl = document.getElementById('stage-desc');
+        const choicesContainer = document.getElementById('choices-container');
+
+        const outcomeCard = document.getElementById('outcome-card');
+        const outcomeTitle = document.getElementById('outcome-title');
+        const outcomeDelta = document.getElementById('outcome-delta');
+        const outcomeText = document.getElementById('outcome-text');
+        const outcomeQuote = document.getElementById('outcome-quote');
+        const nextStageBtn = document.getElementById('next-stage-btn');
+
+        const muteBtn = document.getElementById('mute-btn');
+        const muteIcon = document.getElementById('mute-icon');
+        const muteText = document.getElementById('mute-text');
+
+        function clamp(v, min, max) {
+            return Math.max(min, Math.min(max, v));
+        }
+
+        function updateStatsUI() {
+            const moneyFormatted = state.money < 0
+                ? `-$ ${Math.abs(state.money).toFixed(2)}`
+                : `$ ${state.money.toFixed(2)}`;
+            statMoneyEl.textContent = moneyFormatted;
+            statHelplessEl.textContent = `${state.helpless}%`;
+            statHpTextEl.textContent = `${state.hp}%`;
+            statHpBarEl.style.width = `${state.hp}%`;
+            statHpBarEl.style.backgroundColor = state.hp <= 30 ? '#d9534f' : '#5cb85c';
+            statHappyTextEl.textContent = `${state.happy}%`;
+            statHappyBarEl.style.width = `${state.happy}%`;
+        }
+
+        function startGame() {
+            state.stageIdx = 0;
+            state.money = 0.50;
+            state.hp = 70;
+            state.happy = 45;
+            state.helpless = 10;
+            state.history = [];
+            state.chosenInStage = false;
+            state.angelAnim = null;
+            screenCover.classList.add('hidden');
+            screenResult.classList.add('hidden');
+            screenGame.classList.remove('hidden');
+
+            playSfx('grow');
+            bgm.step = 0;
+            startBgm(false);
+            renderStage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderStage() {
+            const st = STAGES[state.stageIdx];
+            state.chosenInStage = false;
+            state.skyTheme = st.skyTheme;
+            state.spriteMode = st.spriteMode;
+
+            stageBadgeEl.textContent = st.badge;
+            ageLabelEl.textContent = st.ageLabel;
+            sceneTagEl.textContent = st.sceneTag;
+            stageTitleEl.textContent = st.title;
+            stageStepEl.textContent = `${st.id} / ${STAGES.length}`;
+            stageDescEl.textContent = st.desc;
+
+            outcomeCard.classList.add('hidden');
+            choicesContainer.innerHTML = '';
+
+            st.choices.forEach((c) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-btn w-full text-left bg-[#f9eed7] hover:bg-[#fff6e3] p-3 cursor-pointer';
+                btn.innerHTML = `
+                    <div class="font-bold text-[14px] text-[#2a1d14] leading-snug">▸ ${c.label}</div>
+                    <div class="text-[11.5px] text-[#634b38] mt-0.5 pl-3">${c.sub}</div>
+                `;
+                btn.addEventListener('click', () => handleChoice(st, c, btn));
+                choicesContainer.appendChild(btn);
+            });
+
+            updateStatsUI();
+        }
+
+        function handleChoice(stage, choice, clickedBtn) {
+            if (state.chosenInStage) return;
+            state.chosenInStage = true;
+
+            choicesContainer.querySelectorAll('button').forEach((b) => {
+                b.disabled = true;
+                if (b === clickedBtn) {
+                    b.style.backgroundColor = '#d9b56a';
+                } else {
+                    b.style.opacity = '0.5';
+                }
+            });
+
+            state.money = Number((state.money + choice.deltas.money).toFixed(2));
+            state.hp = clamp(state.hp + choice.deltas.hp, 15, 100);
+            state.happy = clamp(state.happy + choice.deltas.happy, 10, 100);
+            state.helpless = clamp(state.helpless + choice.deltas.helpless, 0, 100);
+            updateStatsUI();
+
+            if (choice.deltas.money < 0 || choice.deltas.hp <= -15) {
+                playSfx('warn');
+                spawnFloater(choice.floatText, '#ff6b6b');
+            } else if (stage.id >= 5) {
+                playSfx('sad');
+                spawnFloater(choice.floatText, '#ffd166');
+            } else {
+                playSfx('click');
+                spawnFloater(choice.floatText, '#9ef088');
+            }
+
+            // 階段 4（成家得子與母親離世）做出選擇後觸發天使媽媽升天動畫
+            if (stage.id === 4) {
+                triggerAngelMom();
+            }
+
+            state.history.push({
+                age: stage.ageLabel,
+                choiceLabel: choice.label,
+                fate: choice.fate
+            });
+
+            const mText = choice.deltas.money >= 0 ? `+$${choice.deltas.money.toFixed(2)}` : `-$${Math.abs(choice.deltas.money).toFixed(2)}`;
+            outcomeTitle.textContent = choice.outcomeTitle;
+            outcomeDelta.textContent = `${mText}｜體力${choice.deltas.hp}｜無力感+${choice.deltas.helpless}%`;
+            outcomeText.textContent = choice.outcomeText;
+            outcomeQuote.textContent = choice.quote;
+            nextStageBtn.textContent = state.stageIdx === STAGES.length - 1 ? '查看人生總帳 ▸' : '進入下一階段 ▸';
+            outcomeCard.classList.remove('hidden');
+        }
+
+        function goNextStage() {
+            playSfx('click');
+            if (state.stageIdx < STAGES.length - 1) {
+                state.stageIdx += 1;
+                playSfx('grow');
+                renderStage();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            playSfx('sad');
+            bgm.softMode = true;
+            screenGame.classList.add('hidden');
+            screenResult.classList.remove('hidden');
+
+            stageBadgeEl.textContent = "結算完成";
+            ageLabelEl.textContent = "26 歲‧尾衙恐惶";
+            sceneTagEl.textContent = "宿命收束‧接軌課文";
+
+            document.getElementById('res-money').textContent = state.money < 0 ? `-$${Math.abs(state.money).toFixed(2)}` : `$${state.money.toFixed(2)}`;
+            document.getElementById('res-hp').textContent = `${state.hp}%`;
+            document.getElementById('res-happy').textContent = `${state.happy}%`;
+            document.getElementById('res-helpless').textContent = `${state.helpless}%`;
+
+            const list = document.getElementById('compare-list');
+            list.innerHTML = '';
+            state.history.forEach((item) => {
+                const row = document.createElement('div');
+                row.className = 'bg-[#e8d1a7] border-2 border-[#2a1d14] p-2 leading-relaxed';
+                row.innerHTML = `
+                    <div class="font-pixel font-bold text-[#8b3a2b] mb-0.5">[${item.age}]</div>
+                    <p class="text-[#2a1d14]"><strong>你的選擇：</strong>${item.choiceLabel}</p>
+                    <p class="text-[#4a3525] mt-0.5"><strong>原著宿命：</strong>${item.fate}</p>
+                `;
+                list.appendChild(row);
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================================
+           5. 綁定事件與啟動動畫
+           ========================================================= */
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        nextStageBtn.addEventListener('click', goNextStage);
+
+        muteBtn.addEventListener('click', () => {
+            state.muted = !state.muted;
+            muteIcon.textContent = state.muted ? '🔇' : '🔊';
+            muteText.textContent = state.muted ? '已靜音' : '音效開';
+            if (state.muted) {
+                stopBgm();
+            } else {
+                playSfx('click');
+                if (screenCover.classList.contains('hidden')) {
+                    startBgm(!screenResult.classList.contains('hidden'));
+                }
+            }
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            drawSandboxScene();
+        };
+    </script>
+</body>
+</html>

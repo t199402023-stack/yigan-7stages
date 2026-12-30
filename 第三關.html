@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>一桿秤仔：年關市仔尋物</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream-bg: #F8F0E1;
+      --cream-card: #FFFBF2;
+      --brown-ink: #6B4B36;
+      --brown-dark: #4A3222;
+      --gold-accent: #E5B24C;
+      --cinnabar: #C85A4A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Noto Serif TC', serif;
+      background-color: var(--cream-bg);
+      color: var(--brown-dark);
+    }
+
+    .cozy-paper {
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(rgba(107, 75, 54, 0.06) 1px, transparent 0),
+        radial-gradient(rgba(200, 90, 74, 0.04) 1px, transparent 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+
+    .cozy-pill {
+      background: var(--cream-card);
+      border: 2px solid var(--brown-ink);
+      box-shadow: 0 2px 0 var(--brown-ink);
+      border-radius: 9999px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .cozy-pill:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 var(--brown-ink);
+    }
+
+    .cozy-pill-dark {
+      background: var(--brown-ink);
+      color: #FFFBF2;
+      border: 2px solid var(--brown-dark);
+      box-shadow: 0 2px 0 var(--brown-dark);
+      border-radius: 9999px;
+    }
+
+    .title-banner {
+      background: #FFF3D6;
+      border: 2px solid var(--brown-ink);
+      box-shadow: 0 2px 0 var(--brown-ink);
+      border-radius: 12px;
+    }
+
+    @keyframes bulbGlow {
+      0%, 100% { box-shadow: 0 2px 0 var(--brown-ink), 0 0 0 0 rgba(229, 178, 75, 0.45); }
+      50% { box-shadow: 0 2px 0 var(--brown-ink), 0 0 10px 3px rgba(229, 178, 75, 0.65); }
+    }
+    .bulb-btn {
+      background: #FFF3C4;
+      animation: bulbGlow 2.4s ease-in-out infinite;
+    }
+    .bulb-btn:disabled {
+      background: #E5DDD0;
+      opacity: 0.6;
+      animation: none;
+      cursor: not-allowed;
+    }
+
+    /* 開場覆蓋層與按鈕最高層級 */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #start-btn {
+      position: relative;
+      z-index: 100000;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* 3D 旋轉「壹圓」硬幣 */
+    .coin-stage {
+      perspective: 900px;
+      width: 170px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    @keyframes spinCoin3D {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+    .coin-3d {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      transform-style: preserve-3d;
+      animation: spinCoin3D 4.2s linear infinite;
+    }
+    .coin-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 32% 30%, #FFF2B8 0%, #E5B24C 48%, #B87B22 100%);
+      border: 6px solid #7A4B14;
+      box-shadow:
+        inset 0 0 0 4px #F7DC8C,
+        inset 0 0 18px rgba(74, 50, 34, 0.35),
+        0 12px 28px rgba(74, 50, 34, 0.28);
+      color: #4A2E0E;
+    }
+    .coin-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* 滿版主視窗與浮動 HUD */
+    #map-viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #E8D9BF;
+      touch-action: none;
+      cursor: grab;
+      z-index: 1;
+    }
+    #map-viewport:active {
+      cursor: grabbing;
+    }
+
+    #top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      pointer-events: none;
+    }
+    #top-hud .hud-interactive {
+      pointer-events: auto;
+    }
+
+    /* 9:16 地圖舞台（圖片/備用 SVG 與熱區共用同一個 transform） */
+    #map-canvas {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    #market-img, #market-fallback-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    /* 熱區層：完全在底圖上方，僅熱區按鈕可接收點擊 */
+    #hotspot-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 14px;
+      z-index: 45;
+      pointer-events: auto;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes gentleFadeIn {
+      0% { opacity: 0.2; }
+      100% { opacity: 1; }
+    }
+    .hotspot-found-badge {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 9999px;
+      border: 3.5px solid #E5B24C;
+      background: rgba(229, 178, 75, 0.58);
+      box-shadow: 0 0 12px rgba(229, 178, 75, 0.95), inset 0 0 6px rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(74, 50, 34, 0.8);
+      font-weight: 900;
+      font-size: 22px;
+      line-height: 1;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 1;
+      animation: gentleFadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.95; box-shadow: 0 0 16px rgba(229, 178, 75, 0.95); }
+      50% { opacity: 0.3; box-shadow: 0 0 26px rgba(229, 178, 75, 0.35); }
+    }
+    .hint-ring {
+      position: absolute;
+      inset: -4px;
+      border: 4px solid #E5B24C;
+      background: rgba(255, 232, 130, 0.28);
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 48;
+      animation: hintPulse 1.4s ease-in-out infinite;
+    }
+
+    .calib-box {
+      border: 2.5px dashed #DC2626;
+      background: rgba(220, 38, 38, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #991B1B;
+      font-size: 11px;
+      font-weight: 900;
+      text-shadow: 0 0 4px #FFFBF2, 0 0 4px #FFFBF2;
+      white-space: nowrap;
+    }
+
+    .item-slot {
+      background: rgba(255, 251, 242, 0.96);
+      border: 2px solid var(--brown-ink);
+      box-shadow: 0 2px 0 rgba(107, 75, 54, 0.24);
+      border-radius: 12px;
+      transition: opacity 0.25s ease, background-color 0.25s ease;
+    }
+    .item-slot.found {
+      background: rgba(234, 224, 204, 0.92);
+      opacity: 0.65;
+    }
+    .item-slot .stamp-check {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .item-slot.found .stamp-check {
+      opacity: 1;
+    }
+
+    #zoom-controls {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      z-index: 65;
+      pointer-events: none;
+    }
+    #zoom-controls button {
+      pointer-events: auto;
+    }
+
+    @keyframes gentleToast {
+      0% { opacity: 0; }
+      12% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .toast-quote {
+      animation: gentleToast 3.2s ease forwards;
+    }
+
+    @keyframes msgSlideIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .chat-msg-enter {
+      animation: msgSlideIn 0.28s ease-out forwards;
+    }
+
+    .checklist-scroll::-webkit-scrollbar { height: 4px; }
+    .checklist-scroll::-webkit-scrollbar-thumb {
+      background: rgba(107, 75, 54, 0.35);
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body class="cozy-paper">
+
+  <!-- 隱藏的標準檔案輸入框 -->
+  <input id="file-input" type="file" accept="image/*" class="hidden" />
+
+  <!-- 開場畫面：3D 旋轉「壹圓」硬幣 -->
+  <div id="intro-overlay" class="cozy-paper p-6 text-center">
+    <div class="coin-stage mb-6">
+      <div class="coin-3d">
+        <div class="coin-face">
+          <div class="text-[11px] font-bold tracking-[0.25em] opacity-80 mb-0.5">大正年間</div>
+          <div class="text-4xl font-black tracking-widest leading-none">壹圓</div>
+          <div class="w-16 h-0.5 bg-[#7A4B14]/60 my-1.5 rounded-full"></div>
+          <div class="text-[10px] font-bold tracking-[0.2em] opacity-80">市仔年貨</div>
+        </div>
+        <div class="coin-face coin-face-back">
+          <div class="text-xs font-bold tracking-[0.22em] opacity-80 mb-1">一桿秤仔</div>
+          <svg viewBox="0 0 64 64" class="w-14 h-14 text-[#5A3610]" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+            <line x1="12" y1="22" x2="52" y2="22" />
+            <line x1="32" y1="14" x2="32" y2="22" />
+            <path d="M16 22 L11 36 L21 36 Z" />
+            <circle cx="46" cy="36" r="5" fill="currentColor" />
+            <line x1="46" y1="22" x2="46" y2="31" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-xs font-bold tracking-[0.25em] text-[#C85A4A] mb-2">一桿秤仔：年關市仔尋物</div>
+    <p class="text-base sm:text-lg font-bold text-[#4A3222] max-w-sm leading-relaxed mb-7">
+      這一天生意總算不壞，請幫助秦得參採購正確的東西。
+    </p>
+    <button
+      type="button"
+      id="start-btn"
+      onclick="window.startGame()"
+      class="px-10 py-3.5 bg-[#C85A4A] text-[#FFFBF2] border-[3px] border-[#4A3222] shadow-[0_4px_0_#4A3222] rounded-full text-base font-black tracking-wider hover:brightness-105 active:translate-y-0.5 transition"
+    >
+      開始採購
+    </button>
+  </div>
+
+  <!-- 頂部浮動精簡 HUD 與七格目標小卡 -->
+  <div id="top-hud" class="px-2 pt-2 pb-1">
+    <div class="max-w-4xl mx-auto w-full">
+      <header class="flex items-center justify-between gap-1.5 mb-1.5">
+        <div class="flex items-center gap-1.5 shrink-0 hud-interactive">
+          <button id="btn-settings" type="button" class="cozy-pill w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-sm sm:text-base" title="設定">
+            ⚙️
+          </button>
+          <div id="progress-badge" class="cozy-pill-dark px-2.5 py-1 text-xs font-bold tracking-wider">
+            00/07
+          </div>
+        </div>
+
+        <div class="title-banner px-2.5 sm:px-4 py-1 text-center min-w-0">
+          <div class="text-xs sm:text-sm font-black tracking-wider text-[#4A3222] truncate">年關市仔尋物</div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0 hud-interactive">
+          <div class="cozy-pill-dark px-2.5 py-1 flex items-center gap-1 text-xs font-bold whitespace-nowrap" title="當日所得">
+            <span class="inline-block w-3.5 h-3.5 rounded-full bg-[#E5B24C] border border-[#4A3222]"></span>
+            <span>1.25</span>
+          </div>
+          <button id="btn-hint" type="button" class="cozy-pill bulb-btn px-2 h-8 sm:h-9 flex items-center gap-1 text-xs font-bold text-[#4A3222]" title="使用提示（-25 分）">
+            <span>💡</span>
+            <span id="hint-count-text">3</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="hud-interactive bg-[#EDE0C8]/92 backdrop-blur-[2px] border-2 border-[#6B4B36] rounded-2xl p-1 shadow-md">
+        <div id="checklist" class="checklist-scroll flex items-stretch justify-start sm:justify-between gap-1 overflow-x-auto pb-0.5"></div>
+        <div class="flex items-center justify-between px-1.5 pt-0.5 text-[10px] sm:text-xs text-[#6B4B36] font-bold">
+          <span>得分：<strong id="score-display" class="text-[#C85A4A]">0</strong>｜連擊 <strong id="combo-display">x0</strong></span>
+          <span>⏱ <span id="timer-display">00:00</span></span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 滿版遊戲主視窗 -->
+  <main id="map-viewport">
+    <div id="map-canvas" class="hidden">
+      <img id="market-img" alt="1920年代台灣年關菜市場手繪尋物底圖" draggable="false" />
+      <!-- 備用 9:16 手繪風格 SVG 預覽場景（僅在無 ./market.jpg 且未上傳時可切換試玩） -->
+      <svg id="market-fallback-svg" class="hidden" viewBox="0 0 900 1600" xmlns="http://www.w3.org/2000/svg" aria-label="備用年關市仔場景">
+        <rect width="900" height="1600" fill="#F3E5C8" />
+        <rect x="40" y="90" width="820" height="1420" rx="28" fill="#FAF2E1" stroke="#6B4B36" stroke-width="6" />
+        <path d="M40 280 L450 110 L860 280 Z" fill="#6B4B36" />
+        <circle cx="150" cy="330" r="34" fill="#C85A4A" stroke="#4A3222" stroke-width="4" />
+        <circle cx="750" cy="330" r="34" fill="#C85A4A" stroke="#4A3222" stroke-width="4" />
+        <rect x="200" y="570" width="140" height="220" rx="10" fill="#EFE0BD" stroke="#6B4B36" stroke-width="5" />
+        <circle cx="270" cy="650" r="34" fill="#FCE9B8" stroke="#C78A22" stroke-width="3" />
+        <text x="270" y="750" text-anchor="middle" font-size="32" font-weight="900" fill="#4A3222">觀音像</text>
+        <rect x="450" y="740" width="44" height="180" rx="6" fill="#D94E40" stroke="#4A3222" stroke-width="4" />
+        <rect x="524" y="740" width="44" height="180" rx="6" fill="#D94E40" stroke="#4A3222" stroke-width="4" />
+        <text x="509" y="715" text-anchor="middle" font-size="28" font-weight="900" fill="#C85A4A">門聯</text>
+        <rect x="405" y="945" width="126" height="110" rx="10" fill="#F2CE7E" stroke="#6B4B36" stroke-width="4" />
+        <text x="468" y="1012" text-anchor="middle" font-size="28" font-weight="900" fill="#4A3222">金銀紙</text>
+        <rect x="665" y="1030" width="145" height="150" rx="14" fill="#D9535A" stroke="#4A3222" stroke-width="4" />
+        <circle cx="715" cy="1085" r="14" fill="#FCE694" />
+        <circle cx="765" cy="1130" r="14" fill="#FCE694" />
+        <text x="738" y="1115" text-anchor="middle" font-size="28" font-weight="900" fill="#FFFBF2">花布</text>
+        <rect x="215" y="1215" width="110" height="120" rx="14" fill="#F2DEB4" stroke="#6B4B36" stroke-width="4" />
+        <text x="270" y="1286" text-anchor="middle" font-size="32" font-weight="900" fill="#4A3222">糖</text>
+        <rect x="305" y="1260" width="115" height="130" rx="18" fill="#E2C799" stroke="#6B4B36" stroke-width="4" />
+        <text x="362" y="1336" text-anchor="middle" font-size="30" font-weight="900" fill="#4A3222">糯米</text>
+        <rect x="65" y="1315" width="130" height="155" rx="14" fill="#E8C6A5" stroke="#6B4B36" stroke-width="4" />
+        <rect x="135" y="1350" width="24" height="95" rx="6" fill="#D94A4A" stroke="#4A3222" stroke-width="3" />
+        <text x="130" y="1495" text-anchor="middle" font-size="28" font-weight="900" fill="#4A3222">香燭</text>
+        <text x="450" y="1555" text-anchor="middle" font-size="24" font-weight="700" fill="#6B4B36">備用預覽底圖（未載入 market.jpg）</text>
+      </svg>
+      <div id="hotspot-layer"></div>
+    </div>
+
+    <!-- 手動匯入圖片備用卡片（./market.jpg 載入失敗時顯示） -->
+    <div id="upload-prompt" class="hidden absolute inset-0 flex items-center justify-center p-5 z-20 bg-[#E8D9BF]">
+      <div class="cozy-paper border-[3px] border-dashed border-[#6B4B36] rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-[0_6px_0_rgba(107,75,54,0.2)]">
+        <div class="text-4xl mb-3">🏮</div>
+        <h2 class="text-lg font-black text-[#4A3222] mb-2">載入市場底圖</h2>
+        <p class="text-xs sm:text-sm text-[#6B4B36] leading-relaxed mb-5">
+          未偵測到同資料夾的 <code class="bg-[#EDE0C8] px-1.5 py-0.5 rounded font-bold">./market.jpg</code>。<br />
+          請點擊下方按鈕選擇你下載好的菜市場圖片，或先切換備用 9:16 場景試玩。
+        </p>
+        <label for="file-input" class="block w-full py-3.5 px-4 bg-[#C85A4A] text-[#FFFBF2] border-2 border-[#4A3222] shadow-[0_3px_0_#4A3222] rounded-full text-sm font-bold cursor-pointer hover:brightness-105 active:translate-y-0.5 transition mb-2.5">
+          點此選擇市場圖片 market.jpg
+        </label>
+        <button id="btn-use-fallback" type="button" class="w-full py-2.5 px-4 bg-[#FFF3D6] text-[#4A3222] border-2 border-[#6B4B36] rounded-full text-xs font-black hover:bg-[#FCE9B8] transition">
+          使用備用 9:16 場景試玩
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 角落浮動縮放按鈕 -->
+  <div id="zoom-controls" class="hidden flex flex-col gap-1.5">
+    <button id="btn-zoom-in" type="button" class="cozy-pill w-10 h-10 text-lg font-black flex items-center justify-center" title="放大">+</button>
+    <button id="btn-zoom-out" type="button" class="cozy-pill w-10 h-10 text-lg font-black flex items-center justify-center" title="縮小">-</button>
+    <button id="btn-reset-view" type="button" class="cozy-pill w-10 h-10 text-[11px] font-bold flex items-center justify-center" title="重設縮放">1:1</button>
+  </div>
+
+  <!-- 原文短句浮動提示 -->
+  <div id="toast-container" class="pointer-events-none fixed inset-x-0 bottom-5 flex justify-center z-70 px-4"></div>
+
+  <!-- 錯點提示（無震動） -->
+  <div id="wrong-toast" class="pointer-events-none hidden fixed top-36 left-1/2 -translate-x-1/2 bg-[#6B4B36]/92 text-[#FFFBF2] text-xs px-4 py-1.5 rounded-full shadow z-70 whitespace-nowrap font-bold">
+    這裡好像不是喔
+  </div>
+
+  <!-- 設定彈窗 -->
+  <div id="settings-modal" class="hidden fixed inset-0 bg-[#4A3222]/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-80">
+    <div class="cozy-paper border-[3px] border-[#6B4B36] shadow-[0_6px_0_#6B4B36] max-w-xs w-full p-5 rounded-3xl">
+      <h2 class="text-base font-black text-[#4A3222] text-center mb-4">遊戲設定</h2>
+      <div class="space-y-3 text-sm font-bold">
+        <button id="btn-toggle-sound" type="button" class="w-full flex items-center justify-between py-2.5 px-3 bg-[#FFFBF2] border-2 border-[#6B4B36] rounded-xl">
+          <span>音效</span>
+          <span id="sound-status" class="text-[#C85A4A]">開啟</span>
+        </button>
+        <label class="w-full flex items-center justify-between py-2.5 px-3 bg-[#FFFBF2] border-2 border-[#6B4B36] rounded-xl cursor-pointer">
+          <span>顯示熱區紅框校準</span>
+          <input id="toggle-calib" type="checkbox" class="accent-[#C85A4A] w-4 h-4" />
+        </label>
+        <label for="file-input" class="block w-full text-center py-2.5 px-3 bg-[#EDE0C8] border-2 border-[#6B4B36] rounded-xl cursor-pointer">
+          重新上傳市場圖片
+        </label>
+        <button id="btn-reset-game" type="button" class="w-full py-2.5 bg-[#C85A4A] text-[#FFFBF2] rounded-xl border-2 border-[#4A3222]">
+          重置本關進度
+        </button>
+        <button id="btn-close-settings" type="button" class="w-full py-2.5 bg-[#6B4B36] text-[#FFFBF2] rounded-full mt-1">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結局：羊皮紙訊息對話氣泡過場（無結算彈窗、無下一關按鈕） -->
+  <div id="chat-modal" style="display: none; opacity: 0; pointer-events: none; z-index: 100001;" class="fixed inset-0 bg-[#4A3222]/68 backdrop-blur-[2px] items-center justify-center p-4">
+    <div id="chat-card" onclick="window.nextChatMessage()" style="pointer-events: auto; z-index: 100002;" class="cozy-paper border-[3px] border-[#6B4B36] shadow-[0_8px_0_#4A3222] rounded-3xl max-w-md w-full overflow-hidden flex flex-col max-h-[82vh] cursor-pointer">
+      <div class="bg-[#EDE0C8] border-b-2 border-[#6B4B36] px-4 py-3 flex items-center justify-between shrink-0">
+        <div>
+          <div class="text-sm font-black text-[#4A3222]">返家途中的對話</div>
+          <div class="text-[11px] font-bold text-[#6B4B36]">年關市仔採購完成（7/7）</div>
+        </div>
+        <div class="w-8 h-8 rounded-full bg-[#FFFBF2] border-2 border-[#6B4B36] flex items-center justify-center text-sm">
+          🏮
+        </div>
+      </div>
+
+      <div id="chat-messages" class="p-4 space-y-3 overflow-y-auto flex-1 min-h-[240px]"></div>
+
+      <div class="p-3 bg-[#EDE0C8] border-t-2 border-[#6B4B36] shrink-0">
+        <button id="btn-chat-next" type="button" onclick="event.stopPropagation(); window.nextChatMessage();" style="pointer-events: auto; z-index: 100003;" class="relative w-full py-3 bg-[#C85A4A] text-[#FFFBF2] border-2 border-[#4A3222] shadow-[0_2px_0_#4A3222] rounded-full text-sm font-black tracking-wide active:translate-y-0.5 transition">
+          繼續
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ITEMS = [
+      {
+        id: 'guanyin', name: '觀音像', left: 30, top: 43, width: 14, height: 15,
+        quote: '「今年家運太壞，明年總要換換氣象……」',
+        iconSvg: '<svg viewBox="0 0 36 36" class="w-6 h-6 sm:w-7 sm:h-7 mx-auto"><rect x="9" y="5" width="18" height="26" rx="2" fill="#EFE0BD" stroke="#6B4B36" stroke-width="2"/><circle cx="18" cy="14" r="5" fill="#FCE9B8" stroke="#D19D38" stroke-width="1.5"/><path d="M13 26 Q18 17 23 26 Z" fill="#FFFDF7" stroke="#6B4B36" stroke-width="1.5"/></svg>'
+      },
+      {
+        id: 'couplet', name: '門聯', left: 56, top: 52, width: 16, height: 14,
+        quote: '「門聯亦要換，討個好彩頭。」',
+        iconSvg: '<svg viewBox="0 0 36 36" class="w-6 h-6 sm:w-7 sm:h-7 mx-auto"><rect x="8" y="4" width="8" height="28" rx="1.5" fill="#D94E40" stroke="#6B4B36" stroke-width="1.8"/><rect x="20" y="4" width="8" height="28" rx="1.5" fill="#D94E40" stroke="#6B4B36" stroke-width="1.8"/></svg>'
+      },
+      {
+        id: 'joss', name: '金銀紙', left: 52, top: 63, width: 15, height: 14,
+        quote: '「不可缺的金銀紙，敬神祈福。」',
+        iconSvg: '<svg viewBox="0 0 36 36" class="w-6 h-6 sm:w-7 sm:h-7 mx-auto"><rect x="6" y="13" width="24" height="14" rx="2" fill="#F2CE7E" stroke="#6B4B36" stroke-width="2"/><rect x="8" y="9" width="22" height="13" rx="2" fill="#F7DC94" stroke="#6B4B36" stroke-width="2"/><rect x="13" y="12" width="12" height="7" fill="#FFE259" stroke="#C78A22" stroke-width="1"/></svg>'
+      },
+      {
+        id: 'incense', name: '香燭', left: 14, top: 87, width: 16, height: 15,
+        quote: '「香燭亦要買齊。」',
+        iconSvg: '<svg viewBox="0 0 36 36" class="w-6 h-6 sm:w-7 sm:h-7 mx-auto"><line x1="12" y1="29" x2="8" y2="8" stroke="#8C5238" stroke-width="2" stroke-linecap="round"/><line x1="15" y1="29" x2="13" y2="7" stroke="#8C5238" stroke-width="2" stroke-linecap="round"/><rect x="19" y="11" width="5" height="19" rx="1.5" fill="#D94A4A" stroke="#6B4B36" stroke-width="1.6"/><rect x="25" y="13" width="5" height="17" rx="1.5" fill="#D94A4A" stroke="#6B4B36" stroke-width="1.6"/></svg>'
+      },
+      {
+        id: 'rice', name: '糯米', left: 40, top: 83, width: 14, height: 14,
+        quote: '「糴些糯米，準備炊一灶年糕。」',
+        iconSvg: '<svg viewBox="0 0 36 36" class="w-6 h-6 sm:w-7 sm:h-7 mx-auto"><path d="M8 14 Q18 9 28 14 L30 29 Q18 33 6 29 Z" fill="#E2C799" stroke="#6B4B36" stroke-width="2"/><path d="M9 14 Q18 5 27 14 Q18 19 9 14 Z" fill="#FFFDF8" stroke="#6B4B36" stroke-width="1.5"/></svg>'
+      },
+      {
+        id: 'sugar', name: '糖', left: 30, top: 80, width: 12, height: 12,
+        quote: '「買點糖回去，年糕才甜。」',
+        iconSvg: '<svg viewBox="0 0 36 36" class="w-6 h-6 sm:w-7 sm:h-7 mx-auto"><path d="M10 13 L26 13 L29 29 Q18 32 7 29 Z" fill="#F2DEB4" stroke="#6B4B36" stroke-width="2"/><path d="M10 13 L12 6 L18 9 L24 6 L26 13 Z" fill="#FAF0D7" stroke="#6B4B36" stroke-width="1.6"/></svg>'
+      },
+      {
+        id: 'cloth', name: '花布', left: 82, top: 69, width: 16, height: 15,
+        quote: '「給孩子們一點喜歡。」',
+        iconSvg: '<svg viewBox="0 0 36 36" class="w-6 h-6 sm:w-7 sm:h-7 mx-auto"><rect x="6" y="11" width="24" height="16" rx="4" fill="#D9535A" stroke="#6B4B36" stroke-width="2"/><circle cx="13" cy="17" r="2.5" fill="#FCE694"/><circle cx="23" cy="21" r="2.5" fill="#FCE694"/></svg>'
+      }
+    ];
+
+    const CHAT_MESSAGES = [
+      { type: 'wife', name: '妻子', text: '「剩下的錢積積下，待贖取那金花，不是更要緊嗎？」' },
+      { type: 'qin', name: '秦得參', text: '「是，我亦不是把這事忘卻，不過今天才廿五，那筆錢不怕賺不來……」' },
+      { type: 'qin', name: '秦得參', text: '「就賺不來，本錢亦還在。當舖裡遲早，總要一個月的利息。」' },
+      { type: 'wife', name: '妻子', text: '（嘆了口氣，低頭看著桌上的花布）' },
+      { type: 'qin', name: '秦得參', text: '「新年不能有件新衣裳給他們，雖不能使孩子們享到幸福，亦須給他們一點喜歡。」' }
+    ];
+
+    const MAX_HINTS = 3;
+    const TIME_BONUS_WINDOW = 120;
+    const MAX_RAW_SCORE = 960;
+
+    const state = {
+      started: false,
+      found: new Set(),
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      comboBonusTotal: 0,
+      wrongCount: 0,
+      hintUsed: 0,
+      timeBonus: 0,
+      elapsedSec: 0,
+      timerHandle: null,
+      soundEnabled: true,
+      calibMode: false,
+      sceneReady: false,
+      usingFallback: false,
+      gameFinished: false,
+      chatIdx: 0,
+      imgW: 900,
+      imgH: 1600,
+      baseScale: 1,
+      zoomLevel: 1,
+      tx: 0,
+      ty: 0,
+      isDragging: false,
+      dragMoved: false,
+      startX: 0,
+      startY: 0,
+      isPinching: false,
+      pinchStartDist: 0,
+      pinchStartZoom: 1,
+      hintId: null,
+      hintTimer: null
+    };
+
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    // 熱鬧過年／宮廟陣頭風格背景音樂（北管嗩吶感五聲音階＋大鼓＋銅鈸／小鑼）
+    const FESTIVE_MELODY = [
+      783.99, 783.99, 659.25, 587.33, 659.25, 783.99, 880.00, 783.99,
+      659.25, 587.33, 493.88, 587.33, 659.25, 0,      587.33, 659.25,
+      783.99, 880.00, 783.99, 659.25, 587.33, 587.33, 659.25, 493.88,
+      440.00, 493.88, 587.33, 440.00, 392.00, 0,      783.99, 0
+    ];
+
+    // D=大鼓(咚), t=邊鼓(答), C=銅鈸/小鑼(嗆)
+    const PERC_PATTERN = [
+      'D','t','C','t', 'D','t','C','C',
+      'D','t','C','t', 'D','D','C','t',
+      'D','t','C','t', 'D','t','C','C',
+      'D','D','t','D', 'C',0,  'C',0
+    ];
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (err) {}
+    }
+
+    function playTone(freqs, type, step, dur, vol) {
+      if (!state.soundEnabled) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * step);
+          gain.gain.setValueAtTime(0.001, now + i * step);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.1, now + i * step + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * step + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * step);
+          osc.stop(now + i * step + dur + 0.02);
+        });
+      } catch (err) {}
+    }
+
+    function playTempleLead(freq) {
+      if (!state.soundEnabled || !audioCtx || !freq) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc2.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(freq * 2.2, now);
+        filter.Q.setValueAtTime(1.6, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.042, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + 0.18);
+        osc2.stop(now + 0.18);
+      } catch (err) {}
+    }
+
+    function playNoiseBurst(dur, highpassFreq, vol) {
+      if (!state.soundEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const bufSize = Math.floor(audioCtx.sampleRate * dur);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.28));
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(highpassFreq, now);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(hp);
+        hp.connect(g);
+        g.connect(audioCtx.destination);
+        src.start(now);
+      } catch (err) {}
+    }
+
+    function playDrum(isBig) {
+      if (!state.soundEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isBig ? 145 : 260, now);
+        osc.frequency.exponentialRampToValueAtTime(isBig ? 48 : 110, now + (isBig ? 0.14 : 0.06));
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(isBig ? 0.11 : 0.045, now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.001, now + (isBig ? 0.16 : 0.07));
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + (isBig ? 0.17 : 0.08));
+      } catch (err) {}
+    }
+
+    function playFestivePerc(code) {
+      if (!code || !state.soundEnabled || !audioCtx) return;
+      if (code === 'D') playDrum(true);
+      else if (code === 't') playDrum(false);
+      else if (code === 'C') {
+        playNoiseBurst(0.11, 4200, 0.032);
+        playTone([1567.98, 2093.0], 'square', 0, 0.06, 0.008);
+      }
+    }
+
+    function startFestiveBgm() {
+      stopFestiveBgm();
+      if (!state.soundEnabled) return;
+      unlockAudio();
+      bgmTimer = setInterval(() => {
+        if (!state.soundEnabled) return;
+        const idx = bgmStep % FESTIVE_MELODY.length;
+        const freq = FESTIVE_MELODY[idx];
+        if (freq > 0) playTempleLead(freq);
+        playFestivePerc(PERC_PATTERN[idx]);
+        bgmStep += 1;
+      }, 210);
+    }
+
+    function stopFestiveBgm() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    const viewport = document.getElementById('map-viewport');
+    const mapStage = document.getElementById('map-canvas');
+    const marketImg = document.getElementById('market-img');
+    const fallbackSvg = document.getElementById('market-fallback-svg');
+    const uploadPrompt = document.getElementById('upload-prompt');
+    const hotspotLayer = document.getElementById('hotspot-layer');
+    const zoomControls = document.getElementById('zoom-controls');
+    const fileInput = document.getElementById('file-input');
+    const checklistEl = document.getElementById('checklist');
+    const progressBadge = document.getElementById('progress-badge');
+    const scoreDisplay = document.getElementById('score-display');
+    const comboDisplay = document.getElementById('combo-display');
+    const timerDisplay = document.getElementById('timer-display');
+    const hintBtn = document.getElementById('btn-hint');
+    const hintCountText = document.getElementById('hint-count-text');
+    const toastContainer = document.getElementById('toast-container');
+    const wrongToast = document.getElementById('wrong-toast');
+    const settingsModal = document.getElementById('settings-modal');
+
+    window.startGame = function () {
+      state.started = true;
+      document.getElementById('intro-overlay').style.display = 'none';
+      playTone([523.25, 659.25], 'triangle', 0.08, 0.2, 0.1);
+      startFestiveBgm();
+      if (state.sceneReady) {
+        fitImageFullBleed();
+        startTimer();
+      } else {
+        uploadPrompt.classList.remove('hidden');
+      }
+    };
+
+    function formatTime(sec) {
+      return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerHandle = setInterval(() => {
+        if (state.started && state.sceneReady && !state.gameFinished) {
+          state.elapsedSec += 1;
+          timerDisplay.textContent = formatTime(state.elapsedSec);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerHandle) {
+        clearInterval(state.timerHandle);
+        state.timerHandle = null;
+      }
+    }
+
+    function updateHud() {
+      progressBadge.textContent = String(state.found.size).padStart(2, '0') + '/07';
+      scoreDisplay.textContent = String(state.score);
+      comboDisplay.textContent = 'x' + state.combo;
+      timerDisplay.textContent = formatTime(state.elapsedSec);
+      const remainHints = Math.max(0, MAX_HINTS - state.hintUsed);
+      hintCountText.textContent = String(remainHints);
+      hintBtn.disabled = remainHints <= 0 || !state.sceneReady || state.gameFinished;
+    }
+
+    function renderChecklist() {
+      checklistEl.innerHTML = '';
+      ITEMS.forEach((item) => {
+        const isFound = state.found.has(item.id);
+        const card = document.createElement('div');
+        card.className = 'item-slot relative flex-1 min-w-[52px] sm:min-w-[66px] px-1 py-1 text-center shrink-0' + (isFound ? ' found' : '');
+        card.innerHTML =
+          '<div class="text-[10px] sm:text-xs font-bold text-[#4A3222] leading-tight whitespace-nowrap">' + item.name + '</div>' +
+          '<div class="mt-0.5">' + item.iconSvg + '</div>' +
+          '<div class="stamp-check absolute inset-0 flex items-center justify-center pointer-events-none">' +
+            '<span class="w-6 h-6 rounded-full bg-[#E5B24C] text-white border-2 border-[#4A3222] flex items-center justify-center text-xs font-black">✓</span>' +
+          '</div>';
+        checklistEl.appendChild(card);
+      });
+      updateHud();
+    }
+
+    function renderHotspotOverlay() {
+      hotspotLayer.innerHTML = '';
+      ITEMS.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hotspot';
+        btn.setAttribute('aria-label', item.name);
+        btn.style.left = item.left + '%';
+        btn.style.top = item.top + '%';
+        btn.style.width = item.width + '%';
+        btn.style.height = item.height + '%';
+        btn.dataset.id = item.id;
+
+        if (state.found.has(item.id)) {
+          const badge = document.createElement('div');
+          badge.className = 'hotspot-found-badge';
+          badge.textContent = '✓';
+          btn.appendChild(badge);
+        }
+        if (state.hintId === item.id && !state.found.has(item.id)) {
+          const hint = document.createElement('div');
+          hint.className = 'hint-ring';
+          btn.appendChild(hint);
+        }
+        if (state.calibMode) {
+          btn.classList.add('calib-box');
+          const label = document.createElement('span');
+          label.textContent = item.name;
+          label.style.pointerEvents = 'none';
+          btn.appendChild(label);
+        }
+
+        let pDownX = 0, pDownY = 0, pActive = false;
+        btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); pActive = true; pDownX = e.clientX; pDownY = e.clientY; });
+        btn.addEventListener('pointerup', (e) => {
+          e.stopPropagation();
+          if (!pActive) return;
+          pActive = false;
+          if (Math.hypot(e.clientX - pDownX, e.clientY - pDownY) <= 12 && !state.gameFinished && !state.found.has(item.id)) {
+            markItemFound(item);
+          }
+        });
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.dragMoved || state.gameFinished) return;
+          if (!state.found.has(item.id)) markItemFound(item);
+        });
+        hotspotLayer.appendChild(btn);
+      });
+    }
+
+    function showToast(title, text) {
+      toastContainer.innerHTML = '';
+      const el = document.createElement('div');
+      el.className = 'toast-quote cozy-paper border-2 border-[#6B4B36] shadow-[0_3px_0_#6B4B36] px-4 py-2 rounded-2xl text-center max-w-sm';
+      el.innerHTML =
+        '<div class="text-xs font-bold text-[#C85A4A]">' + title + '</div>' +
+        '<div class="text-xs sm:text-sm font-bold text-[#4A3222] leading-snug mt-0.5">' + text + '</div>';
+      toastContainer.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 3300);
+    }
+
+    let wrongTimer = null;
+    function showWrongFeedback() {
+      if (state.gameFinished) return;
+      state.combo = 0;
+      state.wrongCount += 1;
+      state.score = Math.max(0, state.score - 15);
+      updateHud();
+      playTone([180], 'sine', 0.05, 0.14, 0.08);
+      wrongToast.classList.remove('hidden');
+      clearTimeout(wrongTimer);
+      wrongTimer = setTimeout(() => wrongToast.classList.add('hidden'), 1100);
+    }
+
+    function markItemFound(item) {
+      if (state.found.has(item.id) || state.gameFinished) return;
+      state.found.add(item.id);
+      const stepBonus = state.combo > 0 ? 10 : 0;
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      state.comboBonusTotal += stepBonus;
+      state.score += 100 + stepBonus;
+      if (state.hintId === item.id) { state.hintId = null; clearTimeout(state.hintTimer); }
+      renderHotspotOverlay();
+      renderChecklist();
+      if (state.found.size === ITEMS.length) {
+        finishGame();
+      } else {
+        showToast('找到「' + item.name + '」', item.quote);
+        playTone([523.25, 659.25], 'triangle', 0.06, 0.25, 0.11);
+      }
+    }
+
+    function finishGame() {
+      if (state.gameFinished) return;
+      state.gameFinished = true;
+      stopTimer();
+      state.timeBonus = state.elapsedSec <= TIME_BONUS_WINDOW
+        ? Math.round(((TIME_BONUS_WINDOW - state.elapsedSec) / TIME_BONUS_WINDOW) * 200)
+        : 0;
+      state.score += state.timeBonus;
+      updateHud();
+
+      const pct = Math.max(0, Math.min(100, Math.round((state.score / MAX_RAW_SCORE) * 100)));
+      try {
+        const existing = JSON.parse(localStorage.getItem('qin_game_scores') || '{}');
+        existing.stage_market = {
+          rawScore: state.score, maxRaw: MAX_RAW_SCORE, percentage: pct,
+          timeSec: state.elapsedSec, wrongCount: state.wrongCount,
+          hintUsed: state.hintUsed, maxCombo: state.maxCombo
+        };
+        existing.stage_market_done = true;
+        localStorage.setItem('qin_game_scores', JSON.stringify(existing));
+      } catch (err) {}
+
+      playTone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.09, 0.4, 0.12);
+      showToast('採購完成', '「把幾日來的利益，一總花掉。」');
+      setTimeout(() => window.openEndingChat(), 1000);
+    }
+
+    window.openEndingChat = function () {
+      state.chatIdx = 0;
+      document.getElementById('chat-messages').innerHTML = '';
+      const nextBtn = document.getElementById('btn-chat-next');
+      if (nextBtn) {
+        nextBtn.style.display = '';
+        nextBtn.textContent = '繼續';
+      }
+      const modal = document.getElementById('chat-modal');
+      modal.style.display = 'flex';
+      modal.style.opacity = '1';
+      modal.style.pointerEvents = 'auto';
+      appendChatMessage();
+    };
+
+    function appendChatMessage() {
+      const container = document.getElementById('chat-messages');
+      const msg = CHAT_MESSAGES[state.chatIdx];
+      if (!container || !msg) return;
+      const row = document.createElement('div');
+      row.className = 'chat-msg-enter';
+      if (msg.type === 'wife') {
+        row.className += ' flex items-end justify-start';
+        row.innerHTML =
+          '<div class="max-w-[85%]"><div class="text-[10px] font-bold text-[#6B4B36] mb-0.5 ml-1">' + msg.name + '</div>' +
+          '<div class="bg-[#FFFBF2] border-2 border-[#6B4B36] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-sm font-bold text-[#4A3222] shadow-sm leading-relaxed">' + msg.text + '</div></div>';
+      } else {
+        row.className += ' flex items-end justify-end';
+        row.innerHTML =
+          '<div class="max-w-[85%] text-right"><div class="text-[10px] font-bold text-[#6B4B36] mb-0.5 mr-1">' + msg.name + '</div>' +
+          '<div class="bg-[#FCE9B8] border-2 border-[#6B4B36] rounded-2xl rounded-br-sm px-3.5 py-2.5 text-sm font-bold text-[#4A3222] shadow-sm leading-relaxed text-left">' + msg.text + '</div></div>';
+      }
+      container.appendChild(row);
+      container.scrollTop = container.scrollHeight;
+      playTone([440], 'triangle', 0.04, 0.08, 0.05);
+      if (state.chatIdx >= CHAT_MESSAGES.length - 1) {
+        const nextBtn = document.getElementById('btn-chat-next');
+        if (nextBtn) nextBtn.style.display = 'none';
+      }
+    }
+
+    window.nextChatMessage = function () {
+      if (state.chatIdx < CHAT_MESSAGES.length - 1) {
+        state.chatIdx += 1;
+        appendChatMessage();
+      }
+    };
+
+    function resetGame() {
+      state.found.clear();
+      state.score = 0; state.combo = 0; state.maxCombo = 0;
+      state.comboBonusTotal = 0; state.wrongCount = 0; state.hintUsed = 0;
+      state.timeBonus = 0; state.elapsedSec = 0; state.gameFinished = false;
+      state.hintId = null; clearTimeout(state.hintTimer);
+      const cm = document.getElementById('chat-modal');
+      cm.style.display = 'none'; cm.style.opacity = '0'; cm.style.pointerEvents = 'none';
+      settingsModal.classList.add('hidden');
+      renderChecklist(); renderHotspotOverlay(); fitImageFullBleed();
+      if (state.started && state.sceneReady) startTimer();
+    }
+
+    function triggerHint() {
+      if (!state.sceneReady || state.gameFinished || state.hintUsed >= MAX_HINTS) return;
+      const remaining = ITEMS.filter((i) => !state.found.has(i.id));
+      if (!remaining.length) return;
+      const target = remaining[Math.floor(Math.random() * remaining.length)];
+      state.hintUsed += 1; state.combo = 0; state.score = Math.max(0, state.score - 25);
+      state.hintId = target.id; clearTimeout(state.hintTimer);
+      updateHud(); renderHotspotOverlay();
+      playTone([440, 554.37], 'sine', 0.08, 0.25, 0.09);
+      state.hintTimer = setTimeout(() => { state.hintId = null; renderHotspotOverlay(); }, 4500);
+    }
+
+    function updateTransform() {
+      if (!state.sceneReady) return;
+      const scale = state.baseScale * state.zoomLevel;
+      const vw = viewport.clientWidth, vh = viewport.clientHeight;
+      const sw = state.imgW * scale, sh = state.imgH * scale;
+      state.tx = sw <= vw ? (vw - sw) / 2 : Math.max(vw - sw, Math.min(0, state.tx));
+      state.ty = sh <= vh ? (vh - sh) / 2 : Math.max(vh - sh, Math.min(0, state.ty));
+      mapStage.style.transform = 'translate(' + state.tx + 'px, ' + state.ty + 'px) scale(' + scale + ')';
+    }
+
+    function fitImageFullBleed() {
+      if (!state.sceneReady) return;
+      const vw = viewport.clientWidth, vh = viewport.clientHeight;
+      state.baseScale = Math.max(vw / state.imgW, vh / state.imgH);
+      state.zoomLevel = 1;
+      state.tx = (vw - state.imgW * state.baseScale) / 2;
+      state.ty = (vh - state.imgH * state.baseScale) / 2;
+      updateTransform();
+    }
+
+    function zoomToLevel(nextLevel, cx, cy) {
+      if (!state.sceneReady) return;
+      const clamped = Math.max(0.75, Math.min(3.5, nextLevel));
+      if (clamped === state.zoomLevel) return;
+      const prevScale = state.baseScale * state.zoomLevel;
+      const nextScale = state.baseScale * clamped;
+      const wx = (cx - state.tx) / prevScale, wy = (cy - state.ty) / prevScale;
+      state.zoomLevel = clamped; state.tx = cx - wx * nextScale; state.ty = cy - wy * nextScale;
+      updateTransform();
+    }
+
+    function zoomAt(factor, cx, cy) { zoomToLevel(state.zoomLevel * factor, cx, cy); }
+
+    function handleTapAt(clientX, clientY) {
+      if (!state.sceneReady || state.gameFinished) return;
+      const rect = mapStage.getBoundingClientRect();
+      const xPct = ((clientX - rect.left) / rect.width) * 100;
+      const yPct = ((clientY - rect.top) / rect.height) * 100;
+      if (xPct < 0 || xPct > 100 || yPct < 0 || yPct > 100) return;
+      for (const item of ITEMS) {
+        if (
+          xPct >= item.left - item.width / 2 && xPct <= item.left + item.width / 2 &&
+          yPct >= item.top - item.height / 2 && yPct <= item.top + item.height / 2
+        ) {
+          if (!state.found.has(item.id)) markItemFound(item);
+          return;
+        }
+      }
+      showWrongFeedback();
+    }
+
+    function activateStageScene(w, h, useFallback) {
+      state.sceneReady = true;
+      state.usingFallback = useFallback;
+      state.imgW = w || 900;
+      state.imgH = h || 1600;
+      mapStage.style.width = state.imgW + 'px';
+      mapStage.style.height = state.imgH + 'px';
+      marketImg.classList.toggle('hidden', useFallback);
+      fallbackSvg.classList.toggle('hidden', !useFallback);
+      uploadPrompt.classList.add('hidden');
+      mapStage.classList.remove('hidden');
+      zoomControls.classList.remove('hidden');
+      fitImageFullBleed();
+      renderHotspotOverlay();
+      updateHud();
+      if (state.started) startTimer();
+    }
+
+    marketImg.onload = function () {
+      activateStageScene(marketImg.naturalWidth || 900, marketImg.naturalHeight || 1600, false);
+    };
+
+    marketImg.onerror = function () {
+      if (!state.sceneReady) {
+        mapStage.classList.add('hidden');
+        zoomControls.classList.add('hidden');
+        uploadPrompt.classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('btn-use-fallback').addEventListener('click', () => {
+      activateStageScene(900, 1600, true);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        settingsModal.classList.add('hidden');
+        state.sceneReady = false;
+        marketImg.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('button, label, input, #upload-prompt, #top-hud') || !state.sceneReady) return;
+      state.isDragging = true; state.dragMoved = false; state.startX = e.clientX - state.tx; state.startY = e.clientY - state.ty;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!state.isDragging) return;
+      const nx = e.clientX - state.startX, ny = e.clientY - state.startY;
+      if (Math.hypot(nx - state.tx, ny - state.ty) > 10) state.dragMoved = true;
+      state.tx = nx; state.ty = ny; updateTransform();
+    });
+    window.addEventListener('mouseup', (e) => {
+      if (!state.isDragging) return;
+      state.isDragging = false;
+      if (!state.dragMoved && !e.target.closest('.hotspot, #top-hud, #zoom-controls')) handleTapAt(e.clientX, e.clientY);
+    });
+    viewport.addEventListener('wheel', (e) => {
+      if (!state.sceneReady) return;
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      zoomAt(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - rect.left, e.clientY - rect.top);
+    }, { passive: false });
+
+    function getTouchDist(t1, t2) { return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY); }
+    viewport.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button, label, input, #upload-prompt, #top-hud') || !state.sceneReady) return;
+      if (e.touches.length === 2) {
+        state.isPinching = true; state.isDragging = false; state.dragMoved = true;
+        state.pinchStartDist = getTouchDist(e.touches[0], e.touches[1]); state.pinchStartZoom = state.zoomLevel;
+      } else if (e.touches.length === 1) {
+        state.isPinching = false; state.isDragging = true; state.dragMoved = false;
+        state.startX = e.touches[0].clientX - state.tx; state.startY = e.touches[0].clientY - state.ty;
+      }
+    }, { passive: true });
+    viewport.addEventListener('touchmove', (e) => {
+      if (!state.sceneReady) return;
+      if (state.isPinching && e.touches.length === 2) {
+        state.dragMoved = true;
+        const dist = getTouchDist(e.touches[0], e.touches[1]);
+        if (state.pinchStartDist > 0) {
+          const rect = viewport.getBoundingClientRect();
+          zoomToLevel(state.pinchStartZoom * (dist / state.pinchStartDist), (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left, (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top);
+        }
+      } else if (state.isDragging && e.touches.length === 1) {
+        const nx = e.touches[0].clientX - state.startX, ny = e.touches[0].clientY - state.startY;
+        if (Math.hypot(nx - state.tx, ny - state.ty) > 10) state.dragMoved = true;
+        state.tx = nx; state.ty = ny; updateTransform();
+      }
+    }, { passive: true });
+    viewport.addEventListener('touchend', (e) => {
+      const wasPinching = state.isPinching;
+      if (e.touches.length < 2) state.isPinching = false;
+      if (state.isDragging && !state.dragMoved && !wasPinching && e.changedTouches.length === 1 && !e.target.closest('.hotspot, #top-hud, #zoom-controls')) {
+        handleTapAt(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      }
+      if (e.touches.length === 0) state.isDragging = false;
+    });
+
+    hintBtn.addEventListener('click', triggerHint);
+    document.getElementById('btn-zoom-in').addEventListener('click', () => zoomAt(1.25, viewport.clientWidth / 2, viewport.clientHeight / 2));
+    document.getElementById('btn-zoom-out').addEventListener('click', () => zoomAt(0.8, viewport.clientWidth / 2, viewport.clientHeight / 2));
+    document.getElementById('btn-reset-view').addEventListener('click', fitImageFullBleed);
+    document.getElementById('btn-settings').addEventListener('click', () => settingsModal.classList.remove('hidden'));
+    document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+    document.getElementById('btn-reset-game').addEventListener('click', resetGame);
+    document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('sound-status').textContent = state.soundEnabled ? '開啟' : '關閉';
+      if (state.soundEnabled && state.started) startFestiveBgm();
+      else stopFestiveBgm();
+    });
+    document.getElementById('toggle-calib').addEventListener('change', (e) => {
+      state.calibMode = e.target.checked;
+      renderHotspotOverlay();
+    });
+    window.addEventListener('resize', fitImageFullBleed);
+
+    renderChecklist();
+    marketImg.src = './market.jpg';
+  </script>
+</body>
+</html>

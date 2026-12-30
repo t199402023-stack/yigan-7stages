@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>一桿「稱仔」：過場彩蛋與《借取資金：找金花》</title>
+<style>
+  :root {
+    --brick-top: #4a2c26;
+    --brick-bottom: #2e1c18;
+    --wood-frame: #5c3a28;
+    --card-bg: #f8f3e6;
+    --card-border: #d6c5a3;
+    --ink: #2c1e16;
+    --sub-ink: #63493a;
+    --bronze: #eab308;
+    --bronze-bright: #fde047;
+    --terracotta: #b45309;
+    --red-alert: #dc2626;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #140c0a;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 44px rgba(0, 0, 0, 0.78);
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    min-height: 100vh;
+    position: relative;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* ================= 過場：閩式三合院紅磚與暮色村路 ================= */
+  .bridge-screen {
+    background:
+      linear-gradient(180deg, #2b1d1c 0%, #4d2f28 42%, #3a231e 72%, #241613 100%);
+    padding: 28px 18px 26px;
+    justify-content: center;
+    gap: 24px;
+    color: #f8f3e6;
+    box-shadow: inset 0 0 0 4px var(--wood-frame);
+  }
+
+  .bridge-card-wrap {
+    position: relative;
+    padding-top: 66px;
+    margin-top: 8px;
+  }
+
+  .cloud-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 6;
+  }
+
+  .cloud-bubble {
+    background: #fffdf7;
+    color: var(--ink);
+    border: 3px solid var(--card-border);
+    border-radius: 32px;
+    padding: 14px 20px;
+    max-width: 92%;
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.55;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+    position: relative;
+  }
+
+  .cloud-dots {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .cloud-dot {
+    background: #fffdf7;
+    border: 2.5px solid var(--card-border);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+  .cloud-dot.d1 { width: 14px; height: 14px; margin-left: 16px; }
+  .cloud-dot.d2 { width: 9px; height: 9px; margin-left: 4px; }
+
+  .pixel-hero-walker {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    margin-left: -34px;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .pixel-hero-walker svg {
+    image-rendering: pixelated;
+    display: block;
+    filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.48));
+    animation: rpgWalk 4.8s ease-in-out infinite;
+  }
+
+  @keyframes rpgWalk {
+    0%   { transform: translateX(-72px) translateY(0) scaleX(1); }
+    12%  { transform: translateX(-36px) translateY(-3px) scaleX(1); }
+    24%  { transform: translateX(0px) translateY(0) scaleX(1); }
+    36%  { transform: translateX(36px) translateY(-3px) scaleX(1); }
+    48%  { transform: translateX(72px) translateY(0) scaleX(1); }
+    50%  { transform: translateX(72px) translateY(0) scaleX(-1); }
+    62%  { transform: translateX(36px) translateY(-3px) scaleX(-1); }
+    74%  { transform: translateX(0px) translateY(0) scaleX(-1); }
+    86%  { transform: translateX(-36px) translateY(-3px) scaleX(-1); }
+    98%  { transform: translateX(-72px) translateY(0) scaleX(-1); }
+    100% { transform: translateX(-72px) translateY(0) scaleX(1); }
+  }
+
+  .bridge-card {
+    background: var(--card-bg);
+    color: var(--ink);
+    border: 3px solid var(--card-border);
+    border-radius: 14px;
+    padding: 18px 16px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+
+  .bridge-question {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.45;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+  }
+
+  .choice-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    z-index: 3;
+  }
+
+  .choice-btn {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: 2.5px solid transparent;
+    transition: transform 0.1s ease, filter 0.15s ease;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42);
+  }
+  .choice-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.42);
+  }
+  .choice-btn.family {
+    background: linear-gradient(180deg, #5b433a, #3e2b24);
+    color: #f8f3e6;
+    border-color: #a89082;
+  }
+  .choice-btn.inlaw {
+    background: linear-gradient(180deg, #d97706, #b45309);
+    color: #ffffff;
+    border-color: #fde047;
+  }
+
+  /* ================= 孤墳彩蛋畫面與枯葉 ================= */
+  .grave-screen {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 55%, #090e1a 100%);
+    padding: 36px 20px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+    overflow: hidden;
+  }
+
+  .grave-art {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+  }
+
+  .leaf-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .dry-leaf {
+    position: absolute;
+    width: 18px;
+    height: 10px;
+    background: #8c6239;
+    border-radius: 50% 0 50% 0;
+    opacity: 0.78;
+    animation: blowLeaf linear infinite;
+  }
+
+  @keyframes blowLeaf {
+    0%   { transform: translate(-20px, 0) rotate(0deg); opacity: 0; }
+    15%  { opacity: 0.85; }
+    85%  { opacity: 0.75; }
+    100% { transform: translate(480px, 70px) rotate(420deg); opacity: 0; }
+  }
+
+  .grave-text {
+    position: relative;
+    z-index: 2;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.55;
+    color: #f8fafc;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    margin: 0;
+  }
+
+  .grave-btn {
+    position: relative;
+    z-index: 2;
+    margin-top: 6px;
+    background: linear-gradient(180deg, #d97706, #b45309);
+    color: #fff;
+    border: 2px solid #fde047;
+    border-radius: 12px;
+    padding: 13px 24px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #78350f;
+  }
+  .grave-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 #78350f;
+  }
+
+  /* ================= 第二關：借取資金：找金花 ================= */
+  .game-screen {
+    padding: 12px 8px 18px;
+    background-color: var(--brick-bottom);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'%3E%3Crect width='64' height='32' fill='%233d241f' fill-opacity='0.35'/%3E%3Cpath d='M0 16h64M32 0v16M0 16v16M64 16v16' stroke='%23211310' stroke-width='1.5' stroke-opacity='0.55'/%3E%3Crect x='2' y='2' width='28' height='12' fill='%2359332b' fill-opacity='0.22'/%3E%3Crect x='34' y='18' width='28' height='12' fill='%232b1915' fill-opacity='0.28'/%3E%3C/svg%3E"),
+      linear-gradient(180deg, var(--brick-top) 0%, #3a231e 50%, var(--brick-bottom) 100%);
+    box-shadow:
+      inset 0 0 0 4px var(--wood-frame),
+      inset 0 0 0 6px rgba(234, 179, 8, 0.16);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px 10px;
+    border-bottom: 1.5px solid rgba(234, 179, 8, 0.22);
+    z-index: 2;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .music-btn {
+    background: linear-gradient(180deg, #5c3a28, #3d2419);
+    color: #fde68a;
+    border: 1.5px solid rgba(234, 179, 8, 0.48);
+    border-radius: 10px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #24140d;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    line-height: 1;
+  }
+  .music-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #24140d;
+  }
+  .music-btn.muted {
+    background: #332622;
+    color: #a8988e;
+    border-color: rgba(168, 152, 142, 0.35);
+  }
+
+  .app-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #f8f3e6;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  }
+
+  .moves-badge {
+    background: linear-gradient(180deg, #b45309, #853d06);
+    color: #fef3c7;
+    border: 1.5px solid rgba(253, 224, 71, 0.45);
+    border-radius: 10px;
+    padding: 4px 10px;
+    text-align: center;
+    font-weight: 800;
+    min-width: 58px;
+    box-shadow: 0 3px 0 #3f1d06;
+  }
+  .moves-badge small {
+    display: block;
+    font-size: 9.5px;
+    opacity: 0.92;
+  }
+  .moves-badge span {
+    font-size: 16px;
+    line-height: 1.1;
+  }
+
+  .banner {
+    margin-top: 9px;
+    background: rgba(24, 14, 12, 0.68);
+    border: 1px solid rgba(234, 179, 8, 0.35);
+    color: #fde68a;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.45;
+    font-weight: 600;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  .board-6x1 {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    margin-top: 10px;
+    flex: 1;
+    min-height: 330px;
+    align-items: start;
+    z-index: 2;
+  }
+
+  .lane {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 315px;
+    border-radius: 9px;
+    background: rgba(24, 14, 12, 0.3);
+    border: 1.5px dashed rgba(234, 179, 8, 0.2);
+    padding: 2px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.12s;
+  }
+  .lane.target-ready { border-color: rgba(234, 179, 8, 0.58); }
+  .lane.drag-over {
+    border-style: solid;
+    border-color: var(--bronze-bright);
+    background: rgba(180, 83, 9, 0.32);
+    box-shadow: 0 0 14px rgba(234, 179, 8, 0.72);
+    transform: translateY(-2px);
+  }
+  .lane.done {
+    background: rgba(180, 83, 9, 0.24);
+    border-style: solid;
+    border-color: rgba(253, 224, 71, 0.78);
+  }
+
+  .lane-header {
+    min-height: 76px;
+    border-radius: 7px;
+    background: linear-gradient(180deg, #432822, #2f1b17);
+    border: 1.5px solid rgba(234, 179, 8, 0.34);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 2px 4px;
+    text-align: center;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.38);
+  }
+  .lane.done .lane-header {
+    background: linear-gradient(180deg, #78350f, #451a03);
+    border-color: var(--bronze-bright);
+  }
+
+  .crown-svg {
+    width: 22px;
+    height: 20px;
+    fill: rgba(234, 179, 8, 0.45);
+    stroke: rgba(254, 240, 138, 0.55);
+    stroke-width: 1;
+  }
+  .lane.has-cards .crown-svg { fill: #eab308; stroke: #fef08a; }
+  .lane.done .crown-svg {
+    fill: #fde047;
+    stroke: #ffffff;
+    filter: drop-shadow(0 0 5px rgba(253, 224, 71, 0.85));
+  }
+
+  .lane-title {
+    font-size: 11px;
+    font-weight: 900;
+    color: #f8f3e6;
+    line-height: 1.18;
+    margin-top: 3px;
+  }
+  .lane-count {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--bronze);
+    margin-top: 2px;
+  }
+  .done-badge {
+    margin-top: 2px;
+    background: #fef08a;
+    color: #713f12;
+    font-size: 8.5px;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 999px;
+  }
+
+  .lane-stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 5px;
+    min-height: 220px;
+  }
+
+  .stack-card {
+    position: relative;
+    width: 100%;
+    border-radius: 7px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-border);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+    padding: 5px 2px 6px;
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    color: var(--ink);
+    animation: dropIn 0.22s ease-out;
+  }
+  .stack-card + .stack-card { margin-top: -14px; }
+  .stack-word { font-size: 10.5px; font-weight: 900; line-height: 1.18; }
+  .stack-sub { font-size: 8.5px; font-weight: 600; color: var(--sub-ink); margin-top: 2px; line-height: 1.15; }
+  .stack-card svg { width: 34px; height: 30px; }
+
+  .lane-stack.collecting .stack-card {
+    animation: foldUp 0.52s cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
+  }
+
+  @keyframes dropIn {
+    from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes foldUp {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to   { opacity: 0; transform: translateY(-56px) scale(0.5); }
+  }
+
+  /* 抽卡區 */
+  .draw-dock {
+    margin-top: 10px;
+    padding: 10px 6px 4px;
+    border-top: 1.5px solid rgba(234, 179, 8, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    min-height: 124px;
+    z-index: 5;
+  }
+
+  .deck-pile {
+    width: 82px;
+    height: 108px;
+    border-radius: 11px;
+    background-color: #1e3a5f;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0 4px, transparent 4px 10px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0 4px, transparent 4px 10px),
+      linear-gradient(155deg, #2b4f7c, #172e4a);
+    border: 2.5px solid #e7dcc7;
+    box-shadow: 0 5px 0 #0f1f33, 0 8px 18px rgba(0, 0, 0, 0.45);
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .deck-pile:active { transform: translateY(2px) scale(0.96); }
+  .deck-pile::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 6px;
+    border: 1.5px dashed rgba(234, 179, 8, 0.55);
+    pointer-events: none;
+  }
+  .deck-pile.empty {
+    background: rgba(24, 14, 12, 0.42);
+    border: 2px dashed rgba(234, 179, 8, 0.32);
+    box-shadow: none;
+    cursor: default;
+  }
+  .deck-pile.empty::before { display: none; }
+
+  .deck-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: var(--terracotta);
+    color: #fef3c7;
+    border: 2px solid #f8f3e6;
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .active-slot {
+    width: 116px;
+    height: 114px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .waste-under-card {
+    position: absolute;
+    width: 114px;
+    min-height: 108px;
+    border-radius: 11px;
+    background: #efe7d6;
+    border: 2px solid #c9b593;
+    box-shadow: 0 4px 0 #8a785c;
+    pointer-events: none;
+  }
+  .waste-under-card.layer-1 { transform: translate(-5px, -4px) rotate(-3deg); opacity: 0.85; }
+  .waste-under-card.layer-2 { transform: translate(-9px, -7px) rotate(-5.5deg); opacity: 0.6; }
+
+  .waste-count-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #5c3a28;
+    color: #fde68a;
+    border: 2px solid #f8f3e6;
+    border-radius: 999px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 900;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .drawn-card {
+    width: 114px;
+    min-height: 110px;
+    border-radius: 11px;
+    background: var(--card-bg);
+    border: 2.5px solid var(--card-border);
+    box-shadow: 0 5px 0 #9f8b6c, 0 12px 22px rgba(0, 0, 0, 0.42);
+    padding: 10px 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--ink);
+    cursor: grab;
+    touch-action: none;
+    position: relative;
+    z-index: 3;
+    animation: flipIn 0.24s ease-out;
+  }
+  .drawn-card.selected {
+    outline: 3px solid var(--bronze-bright);
+    outline-offset: 2px;
+    transform: translateY(-4px);
+  }
+  .drawn-card.dragging-source { opacity: 0.28; transform: scale(0.95); }
+  .drawn-card.shake { animation: shake 0.28s ease-in-out; border-color: var(--red-alert); }
+  .drawn-word { font-size: 15.5px; font-weight: 900; line-height: 1.25; }
+  .drawn-sub { font-size: 10.5px; font-weight: 600; color: var(--sub-ink); margin-top: 4px; line-height: 1.25; }
+
+  .drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    margin: 0 !important;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.52), 0 0 0 3px var(--bronze-bright);
+    transform: translate(-50%, -50%) scale(1.06) rotate(-2deg);
+    opacity: 0.96;
+  }
+
+  @keyframes flipIn {
+    from { opacity: 0; transform: scale(0.72) rotateY(30deg); }
+    to   { opacity: 1; transform: scale(1) rotateY(0deg); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* ================= 成功借到金花慶祝彈窗 ================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 12, 10, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 80;
+  }
+  .overlay.show { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 334px;
+    background: linear-gradient(180deg, #fffdf4, #fef3c7);
+    color: #451a03;
+    border: 4px solid #eab308;
+    border-radius: 18px;
+    padding: 22px 18px;
+    text-align: center;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 0 28px rgba(234, 179, 8, 0.42);
+    animation: bounceIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .modal-title { font-size: 20px; font-weight: 900; margin: 8px 0 10px; color: #92400e; }
+  .modal-desc { font-size: 13.5px; line-height: 1.65; margin: 0 0 6px; color: #5c3a00; font-weight: 600; }
+  .modal-btn {
+    background: linear-gradient(180deg, #d97706, #b45309);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 28px;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #78350f;
+  }
+  .modal-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #78350f; }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0.55); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .confetti {
+    position: fixed;
+    top: -14px;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 82;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(112vh) rotate(560deg); opacity: 0.85; }
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ============ 畫面 1：過場（像素風秦得參左右踱步） ============ -->
+  <section class="screen bridge-screen active" id="bridgeScreen">
+    <div class="cloud-wrap">
+      <div class="cloud-bubble">
+        「聽說鎮上生菜的販路很好。<br/>我想做這項生意，無奈缺少本錢。」
+      </div>
+      <div class="cloud-dots" aria-hidden="true">
+        <div class="cloud-dot d1"></div>
+        <div class="cloud-dot d2"></div>
+      </div>
+    </div>
+
+    <div class="bridge-card-wrap">
+      <div class="pixel-hero-walker" aria-label="秦得參正在煩惱如何籌措本錢">
+        <svg width="68" height="74" viewBox="0 0 16 20" shape-rendering="crispEdges">
+          <rect x="2" y="3" width="12" height="2" fill="#d9b56a"/>
+          <rect x="4" y="1" width="8" height="2" fill="#c49d4f"/>
+          <rect x="6" y="0" width="4" height="1" fill="#b0893e"/>
+          <rect x="4" y="5" width="8" height="5" fill="#f0c49a"/>
+          <rect x="6" y="7" width="1" height="1" fill="#2c1e16"/>
+          <rect x="10" y="7" width="1" height="1" fill="#2c1e16"/>
+          <rect x="3" y="10" width="10" height="5" fill="#4a6fa5"/>
+          <rect x="2" y="11" width="1" height="3" fill="#4a6fa5"/>
+          <rect x="13" y="11" width="1" height="3" fill="#4a6fa5"/>
+          <rect x="4" y="15" width="3" height="4" fill="#3a2d24"/>
+          <rect x="9" y="15" width="3" height="4" fill="#3a2d24"/>
+          <rect x="4" y="19" width="3" height="1" fill="#1f120f"/>
+          <rect x="9" y="19" width="3" height="1" fill="#1f120f"/>
+        </svg>
+      </div>
+
+      <div class="bridge-card">
+        <div class="bridge-question">請問秦得參該怎麼籌措本錢？</div>
+      </div>
+    </div>
+
+    <div class="choice-group">
+      <button class="choice-btn family" id="chooseFamilyBtn" type="button">跟自己家人借</button>
+      <button class="choice-btn inlaw" id="chooseInlawBtn" type="button">向妻子的娘家借</button>
+    </div>
+  </section>
+
+  <!-- ============ 畫面 2：孤墳彩蛋（枯葉與風聲） ============ -->
+  <section class="screen grave-screen" id="graveScreen">
+    <div class="leaf-layer" id="leafLayer"></div>
+    <div class="grave-art">
+      <svg width="160" height="140" viewBox="0 0 160 140" aria-hidden="true">
+        <ellipse cx="80" cy="118" rx="64" ry="14" fill="#1e293b"/>
+        <path d="M36 116 Q80 68 124 116 Z" fill="#334155"/>
+        <rect x="64" y="34" width="32" height="58" rx="6" fill="#64748b"/>
+        <rect x="56" y="88" width="48" height="10" rx="3" fill="#475569"/>
+        <rect x="74" y="48" width="12" height="28" rx="2" fill="#334155" opacity="0.7"/>
+      </svg>
+    </div>
+    <p class="grave-text">醒醒吧！<br/>你是孤兒，並且沒有朋友。</p>
+    <button class="grave-btn" id="goInlawBtn" type="button">請妻子到娘家借</button>
+  </section>
+
+  <!-- ============ 畫面 3：第二關《借取資金：找金花》 ============ -->
+  <section class="screen game-screen" id="gameScreen">
+    <header class="topbar">
+      <h1 class="app-title">借取資金：找金花</h1>
+      <div class="topbar-right">
+        <button class="music-btn" id="musicToggleBtn" type="button" aria-label="切換背景音樂與音效">
+          <span id="musicIcon">🎵</span>
+          <span id="musicText">音樂開</span>
+        </button>
+        <div class="moves-badge"><small>移動</small><span id="moves">0</span></div>
+      </div>
+    </header>
+
+    <div class="banner" id="banner">請完成同類型接龍，直至將嫂嫂的金花放置正確位置為止。</div>
+
+    <main class="board-6x1" id="board"></main>
+
+    <footer class="draw-dock">
+      <button class="deck-pile" id="deckBtn" type="button" aria-label="點擊抽牌">
+        <span class="deck-badge" id="deckCount">18</span>
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6z"/>
+        </svg>
+      </button>
+      <div class="active-slot" id="activeSlot"></div>
+    </footer>
+  </section>
+</div>
+
+<!-- 金花慶祝彈窗 -->
+<div class="overlay" id="jinhuaOverlay">
+  <div class="modal-card">
+    <div style="font-size:44px;line-height:1.1;">🎉✨🌸</div>
+    <h2 class="modal-title">🎉 成功借到金花啦！</h2>
+    <p class="modal-desc">
+      順利向嫂嫂借到金花去當鋪取得本錢，生菜生意可以開張了！親人互助的情義，成為秦得參在年關前最溫暖的支柱。
+    </p>
+  </div>
+</div>
+
+<script>
+  /* ================= 1. 畫面切換與孤墳風聲／枯葉 ================= */
+  const bridgeScreen = document.getElementById("bridgeScreen");
+  const graveScreen = document.getElementById("graveScreen");
+  const gameScreen = document.getElementById("gameScreen");
+
+  function showScreen(target) {
+    [bridgeScreen, graveScreen, gameScreen].forEach((s) => s.classList.remove("active"));
+    target.classList.add("active");
+  }
+
+  function playWindSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const duration = 1.6;
+      const bufSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 3.2;
+      filter.frequency.setValueAtTime(280, ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.55);
+      filter.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + duration);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start();
+    } catch (e) {}
+  }
+
+  function spawnLeaves() {
+    const layer = document.getElementById("leafLayer");
+    layer.innerHTML = "";
+    for (let i = 0; i < 8; i++) {
+      const leaf = document.createElement("div");
+      leaf.className = "dry-leaf";
+      leaf.style.top = `${15 + Math.random() * 65}%`;
+      leaf.style.left = "-30px";
+      leaf.style.animationDuration = `${2.6 + Math.random() * 2.2}s`;
+      leaf.style.animationDelay = `${i * 0.4}s`;
+      layer.appendChild(leaf);
+    }
+  }
+
+  document.getElementById("chooseFamilyBtn").addEventListener("click", () => {
+    showScreen(graveScreen);
+    spawnLeaves();
+    playWindSound();
+  });
+
+  document.getElementById("chooseInlawBtn").addEventListener("click", () => {
+    showScreen(gameScreen);
+    initGame();
+    startWarmBgm();
+  });
+
+  document.getElementById("goInlawBtn").addEventListener("click", () => {
+    showScreen(gameScreen);
+    initGame();
+    startWarmBgm();
+  });
+
+  /* ================= 2. 第二關資料與 SVG ================= */
+  const LANES = [
+    { id: "feibai",     title: "飛白",     target: 5 },
+    { id: "symbol",     title: "象徵",     target: 3 },
+    { id: "scale",      title: "秤",       target: 3 },
+    { id: "jinhua",     title: "金花",     target: 1 },
+    { id: "foreshadow", title: "伏筆",     target: 2 },
+    { id: "character",  title: "人物形象", target: 4 }
+  ];
+
+  const SVG_CROWN = `<svg class="crown-svg" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 18h18v2.2H3V18zm0-2L2 6.8l6 4.2 4-6.2 4 6.2 6-4.2L21 16H3z"/>
+  </svg>`;
+
+  const SVG_JINHUA = `<svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="8" r="4" fill="#d97706"/>
+    <circle cx="7.8" cy="10.8" r="3" fill="#eab308"/>
+    <circle cx="16.2" cy="10.8" r="3" fill="#eab308"/>
+    <circle cx="12" cy="9.5" r="1.8" fill="#fef08a"/>
+    <rect x="10.8" y="13" width="2.4" height="9" rx="1.2" fill="#b45309"/>
+  </svg>`;
+
+  const SVG_BEAM = `<svg width="72" height="44" viewBox="0 0 36 18" aria-hidden="true">
+    <rect x="2" y="8" width="32" height="3.8" rx="1.5" fill="#7c4722"/>
+    <path d="M8 8V3M13 8V5.5M18 8V5.5M23 8V5.5M28 8V5.5M32 8V5.5" stroke="#2c1e16" stroke-width="1.4" stroke-linecap="round"/>
+  </svg>`;
+
+  const SVG_WEIGHT = `<svg width="50" height="50" viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="10" cy="4" r="2" fill="none" stroke="#3b2f2a" stroke-width="1.8"/>
+    <path d="M6.5 7.5h7l2.5 10H4z" fill="#4b3f39"/>
+  </svg>`;
+
+  const SVG_HOOK = `<svg width="50" height="50" viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="10" cy="3.5" r="1.5" fill="none" stroke="#4b3f39" stroke-width="1.6"/>
+    <path d="M10 5v7.5a3.8 3.8 0 0 1-7.2 1.2" fill="none" stroke="#2c1e16" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`;
+
+  const JINHUA_CARD = { id: "j1", cat: "jinhua", word: "", sub: "", svg: SVG_JINHUA };
+
+  const OTHER_CARDS = [
+    { id: "f1", cat: "feibai", word: "尾衙", sub: "農曆十二月十六" },
+    { id: "f2", cat: "feibai", word: "坦白", sub: "老實" },
+    { id: "f3", cat: "feibai", word: "販路", sub: "銷路・日語漢詞" },
+    { id: "f4", cat: "feibai", word: "生菜", sub: "青菜" },
+    { id: "f5", cat: "feibai", word: "糴",   sub: "買進穀物" },
+
+    { id: "s1", cat: "scale", word: "", sub: "", svg: SVG_BEAM },
+    { id: "s2", cat: "scale", word: "", sub: "", svg: SVG_WEIGHT },
+    { id: "s3", cat: "scale", word: "", sub: "", svg: SVG_HOOK },
+
+    { id: "b1", cat: "foreshadow", word: "金銀紙", sub: "暗示死亡" },
+    { id: "b2", cat: "foreshadow", word: "官符",   sub: "暗示除夕坐監" },
+
+    { id: "y1", cat: "symbol", word: "金花",       sub: "溫暖的人情" },
+    { id: "y2", cat: "symbol", word: "一桿稱仔",   sub: "公平的法" },
+    { id: "y3", cat: "symbol", word: "巡警打斷秤", sub: "執法者違法亂紀" },
+
+    { id: "p1", cat: "character", word: "剪花布",         sub: "盡責好父親" },
+    { id: "p2", cat: "character", word: "贖取金花",       sub: "臺灣人堅信守諾的美德" },
+    { id: "p3", cat: "character", word: "妻子倒退衙門外", sub: "百姓對警察的恐懼" },
+    { id: "p4", cat: "character", word: "明年會出運",     sub: "臺人相信命運" }
+  ];
+
+  /* ================= 3. 音效、溫馨背景音樂與彩紙 ================= */
+  let s2AudioCtx = null;
+  let s2Muted = false;
+
+  function ensureS2Audio() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!s2AudioCtx) s2AudioCtx = new AudioCtx();
+      if (s2AudioCtx.state === "suspended") s2AudioCtx.resume();
+      return s2AudioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* 柔和溫馨的大調五聲八音盒風循環 BGM */
+  const warmBgm = {
+    timer: null,
+    step: 0,
+    playing: false,
+    notes: {
+      C4: 261.63, D4: 293.66, E4: 329.63, G4: 392.00, A4: 440.00,
+      C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99,
+      G3: 196.00, A3: 220.00, F3: 174.61, C3: 130.81,
+      R: 0
+    },
+    melody: [
+      "E5", "R",  "D5", "C5", "G4", "R",  "A4", "C5",
+      "D5", "R",  "E5", "R",  "C5", "R",  "R",  "R",
+      "G4", "A4", "C5", "D5", "E5", "R",  "D5", "C5",
+      "A4", "R",  "G4", "R",  "R",  "R",  "R",  "R",
+      "C5", "R",  "D5", "E5", "G5", "R",  "E5", "D5",
+      "C5", "R",  "A4", "C5", "D5", "R",  "R",  "R",
+      "E5", "R",  "D5", "C5", "A4", "R",  "G4", "A4",
+      "C5", "R",  "R",  "R",  "R",  "R",  "R",  "R"
+    ],
+    bass: [
+      "C3", "G3", "C4", "G3", "A3", "E4", "A4", "E4",
+      "F3", "C4", "F3", "C4", "C3", "G3", "C4", "G3",
+      "G3", "D4", "G3", "D4", "A3", "E4", "A3", "E4",
+      "F3", "C4", "G3", "D4", "C3", "G3", "C4", "R",
+      "C3", "G3", "C4", "G3", "E4", "G4", "C4", "G3",
+      "F3", "C4", "F3", "C4", "G3", "D4", "G3", "R",
+      "A3", "E4", "A3", "E4", "F3", "C4", "G3", "D4",
+      "C3", "G3", "C4", "G3", "C3", "R",  "R",  "R"
+    ]
+  };
+
+  function playMusicBoxNote(freq, dur, vol, wave) {
+    const ctx = ensureS2Audio();
+    if (!ctx || !freq || s2Muted) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  function startWarmBgm() {
+    if (s2Muted || warmBgm.playing) return;
+    if (!ensureS2Audio()) return;
+    warmBgm.playing = true;
+    const stepMs = 285;
+    const tick = () => {
+      if (!warmBgm.playing || s2Muted) return;
+      const i = warmBgm.step % warmBgm.melody.length;
+      const melFreq = warmBgm.notes[warmBgm.melody[i]] || 0;
+      const bassFreq = warmBgm.notes[warmBgm.bass[i]] || 0;
+      if (melFreq) playMusicBoxNote(melFreq, 0.72, 0.048, "sine");
+      if (bassFreq) playMusicBoxNote(bassFreq, 0.52, 0.028, "triangle");
+      warmBgm.step += 1;
+    };
+    tick();
+    warmBgm.timer = setInterval(tick, stepMs);
+  }
+
+  function stopWarmBgm() {
+    warmBgm.playing = false;
+    if (warmBgm.timer) {
+      clearInterval(warmBgm.timer);
+      warmBgm.timer = null;
+    }
+  }
+
+  /* 翻牌音效 */
+  function playFlipSound() {
+    if (s2Muted) return;
+    const ctx = ensureS2Audio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(680, now + 0.055);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.085);
+  }
+
+  /* 放對音效 */
+  function playMatchSound() {
+    if (s2Muted) return;
+    const ctx = ensureS2Audio();
+    if (!ctx) return;
+    [659.25, 880.0].forEach((freq, idx) => {
+      const start = ctx.currentTime + idx * 0.065;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.14, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.24);
+    });
+  }
+
+  /* 收進金花慶祝和弦 */
+  function playHappyChime() {
+    if (s2Muted) return;
+    try {
+      const ctx = ensureS2Audio();
+      if (!ctx) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        const start = ctx.currentTime + idx * 0.08;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.18, start + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.36);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.38);
+      });
+    } catch (e) {}
+  }
+
+  function spawnConfetti() {
+    const palette = ["#fde047", "#eab308", "#f59e0b", "#d97706", "#fef3c7", "#fbbf24"];
+    for (let i = 0; i < 42; i++) {
+      const el = document.createElement("div");
+      el.className = "confetti";
+      el.style.left = `${Math.random() * 100}vw`;
+      el.style.background = palette[i % palette.length];
+      el.style.animationDuration = `${1.5 + Math.random() * 1.4}s`;
+      el.style.animationDelay = `${Math.random() * 0.35}s`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+  }
+
+  /* ================= 4. 遊戲狀態與渲染 ================= */
+  let state = {};
+  let dragState = null;
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function setBanner(text) {
+    document.getElementById("banner").textContent = text;
+  }
+
+  function initGame() {
+    const others = shuffle(OTHER_CARDS).map((c) => ({ ...c }));
+    const deck = [...others];
+
+    state = {
+      deck,
+      jinhuaPending: true,
+      waste: [],
+      selected: false,
+      moves: 0,
+      placedCount: 0,
+      stacks: { feibai: [], jinhua: [], scale: [], foreshadow: [], symbol: [], character: [] },
+      completed: { feibai: false, jinhua: false, scale: false, foreshadow: false, symbol: false, character: false },
+      collecting: {},
+      shakeActive: false
+    };
+    document.getElementById("jinhuaOverlay").classList.remove("show");
+    setBanner("請完成同類型接龍，直至將嫂嫂的金花放置正確位置為止。");
+    render();
+  }
+
+  function render() {
+    document.getElementById("moves").textContent = state.moves;
+
+    const boardEl = document.getElementById("board");
+    boardEl.innerHTML = "";
+    LANES.forEach((lane) => {
+      const items = state.stacks[lane.id];
+      const isDone = state.completed[lane.id];
+      const isCollecting = Boolean(state.collecting[lane.id]);
+
+      const laneEl = document.createElement("div");
+      laneEl.className = [
+        "lane",
+        items.length > 0 ? "has-cards" : "",
+        isDone ? "done" : "",
+        state.waste.length > 0 && state.selected && !isDone ? "target-ready" : ""
+      ].join(" ");
+      laneEl.dataset.laneId = lane.id;
+
+      const headerHtml = `
+        <div class="lane-header">
+          ${SVG_CROWN}
+          <div class="lane-title">${lane.title}</div>
+          <div class="lane-count">${items.length}/${lane.target}</div>
+          ${isDone ? `<div class="done-badge">✓ 完成</div>` : ""}
+        </div>
+      `;
+
+      const stackHtml =
+        isDone && !isCollecting
+          ? `<div class="lane-stack"></div>`
+          : `<div class="lane-stack ${isCollecting ? "collecting" : ""}">
+              ${items.map((card) =>
+                card.svg
+                  ? `<div class="stack-card">${card.svg}</div>`
+                  : `<div class="stack-card"><div class="stack-word">${card.word}</div><div class="stack-sub">${card.sub}</div></div>`
+              ).join("")}
+            </div>`;
+
+      laneEl.innerHTML = headerHtml + stackHtml;
+      laneEl.addEventListener("click", () => tryPlaceInLane(lane.id));
+      boardEl.appendChild(laneEl);
+    });
+
+    const deckBtn = document.getElementById("deckBtn");
+    const totalRemainingInDeck = state.deck.length + (state.jinhuaPending ? 1 : 0);
+    document.getElementById("deckCount").textContent = totalRemainingInDeck;
+    deckBtn.classList.toggle("empty", totalRemainingInDeck === 0 && state.waste.length === 0);
+
+    const activeSlot = document.getElementById("activeSlot");
+    activeSlot.innerHTML = "";
+    const topCard = state.waste.length > 0 ? state.waste[state.waste.length - 1] : null;
+    if (topCard) {
+      if (state.waste.length >= 3) {
+        const u2 = document.createElement("div");
+        u2.className = "waste-under-card layer-2";
+        activeSlot.appendChild(u2);
+      }
+      if (state.waste.length >= 2) {
+        const u1 = document.createElement("div");
+        u1.className = "waste-under-card layer-1";
+        activeSlot.appendChild(u1);
+      }
+
+      const cardEl = document.createElement("div");
+      cardEl.className = ["drawn-card", state.selected ? "selected" : "", state.shakeActive ? "shake" : ""].join(" ");
+      cardEl.innerHTML = topCard.svg
+        ? topCard.svg
+        : `<div class="drawn-word">${topCard.word}</div><div class="drawn-sub">${topCard.sub}</div>`;
+      cardEl.addEventListener("pointerdown", (e) => startDrag(e, cardEl));
+      activeSlot.appendChild(cardEl);
+
+      if (state.waste.length > 1) {
+        const badge = document.createElement("span");
+        badge.className = "waste-count-badge";
+        badge.textContent = `疊 ${state.waste.length}`;
+        activeSlot.appendChild(badge);
+      }
+    }
+  }
+
+  function drawNextCard() {
+    if (!state.deck.length) {
+      if (state.waste.length > 0) {
+        state.deck = state.waste.reverse();
+        state.waste = [];
+        state.selected = false;
+        state.moves++;
+        playFlipSound();
+        setBanner("已將未放置的卡片放回抽牌堆，可繼續抽牌！");
+        render();
+      } else if (state.jinhuaPending) {
+        state.jinhuaPending = false;
+        state.waste.push({ ...JINHUA_CARD });
+        state.selected = true;
+        state.moves++;
+        playFlipSound();
+        setBanner("最後一張卡片出現了！請拖曳或點擊放入「金花」皇冠主卡槽。");
+        render();
+      } else {
+        setBanner("牌堆已經全部抽完囉！");
+      }
+      return;
+    }
+    state.waste.push(state.deck.pop());
+    state.selected = true;
+    state.moves++;
+    playFlipSound();
+    setBanner("已翻出卡片！可直接拖曳放入皇冠槽，或再點牌堆先看下一張。");
+    render();
+  }
+
+  function tryPlaceInLane(laneId) {
+    const card = state.waste.length > 0 ? state.waste[state.waste.length - 1] : null;
+    if (!card) {
+      setBanner("請先點擊下方印花牌堆抽一張牌！");
+      return;
+    }
+    if (state.completed[laneId]) {
+      setBanner("這個皇冠主卡槽已經收齊完成囉！");
+      return;
+    }
+    if (card.cat !== laneId) {
+      state.shakeActive = true;
+      setBanner("這張牌不屬於這個分類喔，再對照課文線索！");
+      render();
+      setTimeout(() => { state.shakeActive = false; render(); }, 300);
+      return;
+    }
+
+    const lane = LANES.find((l) => l.id === laneId);
+    state.stacks[laneId].push(state.waste.pop());
+    state.selected = state.waste.length > 0;
+    state.placedCount++;
+    state.moves++;
+
+    if (laneId === "jinhua") {
+      playHappyChime();
+      spawnConfetti();
+      document.getElementById("jinhuaOverlay").classList.add("show");
+    } else {
+      playMatchSound();
+    }
+
+    if (state.placedCount >= 18) {
+      LANES.forEach((l) => { state.collecting[l.id] = true; });
+      setBanner("請完成同類型接龍，直至將嫂嫂的金花放置正確位置為止。");
+      render();
+      setTimeout(() => {
+        LANES.forEach((l) => { state.collecting[l.id] = false; state.completed[l.id] = true; });
+        render();
+      }, 540);
+      return;
+    }
+
+    setBanner(`✓ 已疊入「${lane.title}」（${state.stacks[laneId].length}/${lane.target}），繼續完成同類型接龍！`);
+    render();
+  }
+
+  /* ================= 5. Pointer Events 拖曳 ================= */
+  function startDrag(e, sourceEl) {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (!state.waste.length) return;
+    const rect = sourceEl.getBoundingClientRect();
+    const ghost = sourceEl.cloneNode(true);
+    ghost.classList.remove("selected", "shake");
+    ghost.classList.add("drag-ghost");
+    ghost.style.width = `${rect.width}px`;
+    ghost.style.height = `${rect.height}px`;
+    ghost.style.left = `${e.clientX}px`;
+    ghost.style.top = `${e.clientY}px`;
+
+    dragState = { sourceEl, ghost, startX: e.clientX, startY: e.clientY, moved: false, overLaneId: null };
+    window.addEventListener("pointermove", onDragMove, { passive: false });
+    window.addEventListener("pointerup", onDragEnd);
+    window.addEventListener("pointercancel", onDragEnd);
+  }
+
+  function onDragMove(e) {
+    if (!dragState) return;
+    if (!dragState.moved && (Math.abs(e.clientX - dragState.startX) > 6 || Math.abs(e.clientY - dragState.startY) > 6)) {
+      dragState.moved = true;
+      state.selected = true;
+      dragState.sourceEl.classList.add("dragging-source");
+      document.body.appendChild(dragState.ghost);
+    }
+    if (!dragState.moved) return;
+    e.preventDefault();
+    dragState.ghost.style.left = `${e.clientX}px`;
+    dragState.ghost.style.top = `${e.clientY}px`;
+
+    document.querySelectorAll(".lane").forEach((el) => el.classList.remove("drag-over"));
+    dragState.overLaneId = null;
+    const hitLane = document.elementsFromPoint(e.clientX, e.clientY).find((n) => n.classList && n.classList.contains("lane"));
+    if (hitLane && !state.completed[hitLane.dataset.laneId]) {
+      hitLane.classList.add("drag-over");
+      dragState.overLaneId = hitLane.dataset.laneId;
+    }
+  }
+
+  function onDragEnd() {
+    if (!dragState) return;
+    window.removeEventListener("pointermove", onDragMove);
+    window.removeEventListener("pointerup", onDragEnd);
+    window.removeEventListener("pointercancel", onDragEnd);
+    document.querySelectorAll(".lane").forEach((el) => el.classList.remove("drag-over"));
+
+    const { sourceEl, ghost, moved, overLaneId } = dragState;
+    sourceEl.classList.remove("dragging-source");
+    if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+    dragState = null;
+
+    if (moved) {
+      if (overLaneId) tryPlaceInLane(overLaneId);
+      else render();
+    } else {
+      state.selected = !state.selected;
+      setBanner(state.selected ? "已選取！請點擊上方對應的皇冠主卡槽。" : "已取消選取。");
+      render();
+    }
+  }
+
+  document.getElementById("deckBtn").addEventListener("click", drawNextCard);
+
+  document.getElementById("musicToggleBtn").addEventListener("click", () => {
+    s2Muted = !s2Muted;
+    const btn = document.getElementById("musicToggleBtn");
+    const icon = document.getElementById("musicIcon");
+    const text = document.getElementById("musicText");
+    btn.classList.toggle("muted", s2Muted);
+    icon.textContent = s2Muted ? "🔇" : "🎵";
+    text.textContent = s2Muted ? "已靜音" : "音樂開";
+    if (s2Muted) {
+      stopWarmBgm();
+    } else {
+      startWarmBgm();
+    }
+  });
+</script>
+</body>
+</html>

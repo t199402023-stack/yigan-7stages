@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一桿「稱仔」｜秦得參的除夕倒數：生存抉擇挑戰</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts：思源宋體 (Noto Serif TC) 與 思源黑體 (Noto Sans TC) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 自訂懷舊宣紙與文字色彩主題 */
+        :root {
+            --paper-bg: #F4EFE6;
+            --paper-card: #FCF9F2;
+            --ink-black: #231F20;
+            --ink-muted: #5A534E;
+            --cinnabar: #A8322D;
+            --cinnabar-dark: #82221E;
+            --antique-gold: #B08D57;
+            --antique-gold-light: #DFC699;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--paper-bg);
+            color: var(--ink-black);
+            /* 細微的宣紙紋理感 */
+            background-image: 
+                radial-gradient(rgba(176, 141, 87, 0.08) 1px, transparent 0),
+                radial-gradient(rgba(35, 31, 32, 0.04) 1px, transparent 0);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            transition: background-color 0.8s ease, color 0.8s ease;
+            overflow-x: hidden;
+        }
+
+        /* 襯線標題與原文引用字體 */
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 第三關氛圍切換樣式 */
+        body.mood-cold {
+            background-color: #2B343E;
+            background-image: linear-gradient(180deg, #1E252D 0%, #374350 100%);
+            color: #E2E8F0;
+        }
+        body.mood-cold .paper-panel {
+            background-color: rgba(34, 42, 51, 0.92);
+            border-color: #526375;
+            color: #E2E8F0;
+        }
+        body.mood-cold .ink-text {
+            color: #E2E8F0;
+        }
+        body.mood-cold .muted-text {
+            color: #94A3B8;
+        }
+
+        body.mood-warm {
+            background-color: #4A1C19;
+            background-image: radial-gradient(circle at 50% 20%, #8F2D25 0%, #3B120F 100%);
+            color: #FDF3E7;
+        }
+        body.mood-warm .paper-panel {
+            background-color: rgba(66, 23, 20, 0.92);
+            border-color: #D4A359;
+            color: #FDF3E7;
+        }
+        body.mood-warm .ink-text {
+            color: #FDF3E7;
+        }
+        body.mood-warm .muted-text {
+            color: #E6C596;
+        }
+
+        /* 第四關暗場懸念模式 */
+        body.mood-noir {
+            background-color: #141212;
+            background-image: radial-gradient(circle at 50% 50%, #2A1F1F 0%, #0D0B0B 100%);
+            color: #F4EFE6;
+        }
+        body.mood-noir .paper-panel {
+            background-color: rgba(24, 21, 21, 0.95);
+            border-color: #6B211E;
+            color: #F4EFE6;
+        }
+
+        /* 卡片面板與古典邊框 */
+        .paper-panel {
+            background-color: var(--paper-card);
+            border: 1.5px solid #D8CEBC;
+            box-shadow: 0 12px 30px -10px rgba(35, 31, 32, 0.12), inset 0 0 0 4px rgba(244, 239, 230, 0.5);
+            transition: all 0.5s ease;
+        }
+
+        /* 印章樣式 */
+        .stamp-badge {
+            border: 2px solid var(--cinnabar);
+            color: var(--cinnabar);
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            transform: rotate(-4deg);
+            box-shadow: inset 0 0 0 1px rgba(168, 50, 45, 0.2);
+        }
+
+        /* 流暢切換動畫 */
+        .stage-section {
+            display: none;
+            animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .stage-section.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 按鈕質感 */
+        .btn-primary {
+            background-color: var(--cinnabar);
+            color: #FCF9F2;
+            box-shadow: 0 4px 14px rgba(168, 50, 45, 0.35);
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--cinnabar-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(168, 50, 45, 0.45);
+        }
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* 線索高亮按鈕 */
+        .clue-chip {
+            border-bottom: 2px dashed var(--cinnabar);
+            background-color: rgba(168, 50, 45, 0.08);
+            color: var(--cinnabar-dark);
+            padding: 0 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-weight: 700;
+        }
+        .clue-chip:hover {
+            background-color: rgba(168, 50, 45, 0.18);
+        }
+        .clue-chip.found {
+            background-color: var(--cinnabar);
+            color: #FCF9F2;
+            border-bottom-color: transparent;
+        }
+
+        /* 寬鬆點擊整句區域（第二關） */
+        .wife-target {
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 2px 4px;
+            transition: all 0.25s ease;
+        }
+        .wife-target:hover {
+            background-color: rgba(176, 141, 87, 0.22);
+        }
+        .wife-target.found {
+            background-color: var(--cinnabar);
+            color: #FCF9F2;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(168, 50, 45, 0.3);
+        }
+
+        /* 第一關多選按鈕選中狀態 */
+        .s1-multi-opt.selected {
+            border-color: #B08D57;
+            background-color: rgba(176, 141, 87, 0.16);
+            box-shadow: 0 0 0 2px rgba(176, 141, 87, 0.35);
+        }
+        .s1-multi-opt.correct-hit {
+            border-color: #15803D;
+            background-color: #DCFCE7;
+            color: #14532D;
+            box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.35);
+        }
+        .s1-multi-opt.correct-hit .check-box {
+            border-color: #15803D;
+            background-color: #15803D;
+            color: #FFFFFF;
+        }
+        .s1-multi-opt.wrong-hit {
+            border-color: #B91C1C;
+            background-color: #FEE2E2;
+            color: #7F1D1D;
+            box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.35);
+        }
+        .s1-multi-opt.wrong-hit .check-box {
+            border-color: #B91C1C;
+            background-color: #B91C1C;
+            color: #FFFFFF;
+        }
+
+        /* 氛圍滑桿自訂樣式 */
+        input[type=range].mood-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #4A5B6E 0%, #D4A359 50%, #A8322D 100%);
+            outline: none;
+        }
+        input[type=range].mood-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #FCF9F2;
+            border: 3px solid var(--cinnabar);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        input[type=range].mood-slider::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #FCF9F2;
+            border: 3px solid var(--cinnabar);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        /* 燈籠漂浮微動畫（第三關暖色調時出現） */
+        @keyframes sway {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        .lantern {
+            animation: sway 3.5s ease-in-out infinite;
+            transform-origin: top center;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#A8322D] selection:text-white">
+
+    <!-- 裝飾用燈籠（僅第三關暖色模式顯示） -->
+    <div id="lantern-decor" class="fixed top-0 left-0 right-0 pointer-events-none hidden z-0 flex justify-between px-6 md:px-16">
+        <div class="lantern opacity-80">
+            <div class="w-1 h-8 bg-[#D4A359] mx-auto"></div>
+            <div class="w-12 h-16 md:w-16 md:h-20 bg-[#C42B24] rounded-full border-2 border-[#D4A359] shadow-[0_0_30px_rgba(255,140,66,0.6)] flex items-center justify-center text-[#FFE5B4] font-serif-tc font-bold text-lg">春</div>
+        </div>
+        <div class="lantern opacity-80" style="animation-delay: 1s;">
+            <div class="w-1 h-10 bg-[#D4A359] mx-auto"></div>
+            <div class="w-12 h-16 md:w-16 md:h-20 bg-[#C42B24] rounded-full border-2 border-[#D4A359] shadow-[0_0_30px_rgba(255,140,66,0.6)] flex items-center justify-center text-[#FFE5B4] font-serif-tc font-bold text-lg">福</div>
+        </div>
+    </div>
+
+    <!-- 頂部狀態列：進度條與線索收集 -->
+    <header id="game-header" class="sticky top-0 z-30 backdrop-blur-md bg-[#F4EFE6]/85 border-b border-[#D8CEBC] transition-all duration-500 hidden">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="font-serif-tc font-black text-[#A8322D] text-lg tracking-wider">一桿「稱仔」</span>
+                <span class="text-xs md:text-sm px-2.5 py-0.5 rounded-full bg-[#231F20]/10 font-medium" id="header-stage-label">第一關</span>
+            </div>
+
+            <!-- 關鍵線索計數器 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button type="button" id="bgm-toggle-btn" onclick="toggleBGM()" aria-pressed="false" class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#231F20] bg-white/80 hover:bg-white px-3 py-1 rounded-full border border-[#D8CEBC] transition cursor-pointer">
+                    <span id="bgm-icon">♪</span>
+                    <span id="bgm-label">悲傷 BGM：關</span>
+                </button>
+                <div class="flex items-center gap-1.5 text-sm font-bold text-[#82221E] bg-[#DFC699]/40 px-3 py-1 rounded-full border border-[#B08D57]/50">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+                    <span>關鍵線索收集（<span id="clue-count">0</span>/4）</span>
+                </div>
+            </div>
+        </div>
+        <!-- 進度條 -->
+        <div class="w-full h-1.5 bg-[#D8CEBC]/60">
+            <div id="progress-bar" class="h-full bg-[#A8322D] transition-all duration-700 ease-out" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-8 md:py-12 relative z-10 flex flex-col justify-center">
+
+        <!-- ==================== 首頁 ==================== -->
+        <section id="stage-home" class="stage-section active">
+            <div class="paper-panel rounded-2xl p-8 md:p-14 text-center relative overflow-hidden">
+                <!-- 右上角復古印章 -->
+                <div class="hidden sm:inline-block stamp-badge px-3 py-1 text-sm absolute top-8 right-8 rounded">
+                    賴和・經典選讀
+                </div>
+
+                <!-- 裝飾圖示：簡約桿秤 SVG -->
+                <div class="mx-auto mb-6 w-24 h-24 rounded-full bg-[#B08D57]/15 border border-[#B08D57]/40 flex items-center justify-center">
+                    <svg class="w-14 h-14 text-[#A8322D]" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="10" y1="22" x2="54" y2="18" />
+                        <circle cx="24" cy="20.7" r="2.5" fill="currentColor" />
+                        <line x1="24" y1="20" x2="24" y2="10" />
+                        <line x1="14" y1="21.5" x2="10" y2="38" />
+                        <line x1="14" y1="21.5" x2="18" y2="38" />
+                        <path d="M7 38 C7 44, 21 44, 21 38 Z" fill="rgba(168,50,45,0.2)" />
+                        <line x1="46" y1="18.7" x2="46" y2="36" />
+                        <rect x="42" y="36" width="8" height="10" rx="2" fill="currentColor" />
+                    </svg>
+                </div>
+
+                <p class="text-sm md:text-base tracking-[0.25em] text-[#B08D57] font-bold mb-3">日治時期台灣文學・課堂互動</p>
+                <h1 class="font-serif-tc text-3xl md:text-5xl font-black text-[#231F20] leading-tight mb-4">
+                    一桿「稱仔」<br class="sm:hidden">
+                    <span class="text-[#A8322D] hidden sm:inline">｜</span>秦得參的除夕倒數
+                </h1>
+                <h2 class="text-lg md:text-xl font-medium text-[#5A534E] mb-8">互動式文本解碼與生存抉擇挑戰</h2>
+
+                <div class="max-w-xl mx-auto bg-[#F4EFE6] border-l-4 border-[#A8322D] p-5 rounded-r-lg text-left mb-10">
+                    <p class="font-serif-tc text-base md:text-lg leading-relaxed text-[#231F20]">
+                        秦得參剛在市場遭遇巡警羞辱，距離除夕圍爐只剩最後一天。請完成四個關卡，解開文本中的潛台詞與命運轉折。
+                    </p>
+                </div>
+
+                <button onclick="startGame()" class="btn-primary text-lg md:text-xl font-bold px-10 py-4 rounded-xl inline-flex items-center gap-3 cursor-pointer">
+                    <span>開始挑戰</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 第一關：街頭潛台詞翻譯機 ==================== -->
+        <section id="stage-1" class="stage-section">
+            <div class="paper-panel rounded-2xl p-6 md:p-10">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6 pb-4 border-b border-[#D8CEBC]">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-[#B08D57] uppercase">Stage 01 / 04</span>
+                        <h2 class="font-serif-tc text-2xl md:text-3xl font-black text-[#231F20]">街頭潛台詞翻譯機</h2>
+                    </div>
+                </div>
+
+                <!-- 原文展示 -->
+                <div class="bg-[#F4EFE6] border border-[#D8CEBC] rounded-xl p-5 md:p-6 mb-8 relative">
+                    <span class="absolute -top-3 left-4 bg-[#231F20] text-[#FCF9F2] text-xs px-2.5 py-0.5 rounded font-bold">原文片段</span>
+                    <p class="font-serif-tc text-lg md:text-2xl leading-loose text-[#231F20]">
+                        「唉！汝不曉得他的厲害，汝還未嘗到他，<span class="text-[#A8322D] font-black border-b-2 border-[#A8322D] px-1">青草膏的滋味</span>。」那有年紀的嘲笑地說。「<span class="text-[#B08D57] font-black border-b-2 border-[#B08D57] px-1">硬漢！</span>」有人說。
+                    </p>
+                </div>
+
+                <!-- 任務 1：鄉民翻譯選擇 -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold mb-4 flex items-start gap-2">
+                        <span class="w-6 h-6 rounded-full bg-[#A8322D] text-white text-sm flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                        <span class="flex-1 min-w-0 leading-relaxed">如果發生在現代社群，「青草膏的滋味」最貼切的鄉民翻譯是？</span>
+                    </h3>
+                    <div class="grid grid-cols-1 gap-3" id="s1-options">
+                        <button type="button" onclick="checkStage1Quiz('A', this)" class="s1-opt p-4 rounded-xl border-2 border-[#D8CEBC] bg-white hover:border-[#A8322D] text-left transition cursor-pointer flex items-start gap-3">
+                            <span class="font-bold text-[#A8322D]">A.</span>
+                            <span>巡警其實心腸很軟，事後還會拿藥膏替攤販擦拭傷口。</span>
+                        </button>
+                        <button type="button" onclick="checkStage1Quiz('B', this)" class="s1-opt p-4 rounded-xl border-2 border-[#D8CEBC] bg-white hover:border-[#A8322D] text-left transition cursor-pointer flex items-start gap-3">
+                            <span class="font-bold text-[#A8322D]">B.</span>
+                            <span>被巡警抓去毒打一頓，身上滿是瘀傷得貼藥膏治療。</span>
+                        </button>
+                        <button type="button" onclick="checkStage1Quiz('C', this)" class="s1-opt p-4 rounded-xl border-2 border-[#D8CEBC] bg-white hover:border-[#A8322D] text-left transition cursor-pointer flex items-start gap-3">
+                            <span class="font-bold text-[#A8322D]">C.</span>
+                            <span>菜擔被弄翻之後，他只好改行去街角擺攤賣青草膏。</span>
+                        </button>
+                        <button type="button" onclick="checkStage1Quiz('D', this)" class="s1-opt p-4 rounded-xl border-2 border-[#D8CEBC] bg-white hover:border-[#A8322D] text-left transition cursor-pointer flex items-start gap-3">
+                            <span class="font-bold text-[#A8322D]">D.</span>
+                            <span>巡警私下在販賣藥膏，想藉著這次爭執強迫他購買。</span>
+                        </button>
+                    </div>
+
+                    <div id="s1-wrong-msg" class="hidden mt-4 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm font-medium">
+                        提示：青草膏通常用在跌打損傷、瘀青的時候，有年紀的閑人可不是好心請客喔！再想一下。
+                    </div>
+
+                    <div id="s1-analysis" class="hidden mt-4 p-4 rounded-xl bg-[#A8322D]/8 border-2 border-[#A8322D]/40 text-sm md:text-base text-[#231F20] leading-relaxed">
+                        <strong class="text-[#A8322D] block mb-1">答對了！修辭解析：借代／反諷</strong>
+                        用跌打損傷貼的「青草膏」，借代遭到巡警「<strong>毒打、拷打到滿身傷</strong>」。街頭路人用嘲笑的口氣說出這句話，正反映了殖民警察的暴力與小人物的畏懼。
+                    </div>
+                </div>
+
+                <!-- 任務 2：硬漢！多選題 -->
+                <div id="s1-part2-container" class="mb-8 pt-6 border-t border-[#D8CEBC] opacity-50 pointer-events-none transition-opacity duration-500">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                        <h3 class="text-lg font-bold flex items-start gap-2 flex-1 min-w-0">
+                            <span class="w-6 h-6 rounded-full bg-[#B08D57] text-white text-sm flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                            <span class="flex-1 min-w-0 leading-relaxed">旁人那句「硬漢！」包含了哪<strong>兩個</strong>潛台詞？（多選題，請選出 2 項）</span>
+                        </h3>
+                        <span id="s1-part2-lock-hint" class="text-xs font-bold text-[#A8322D] bg-[#A8322D]/10 px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0">請先完成第 1 題</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-3 mt-3" id="s1-multi-options">
+                        <button type="button" onclick="toggleHardmanOption('A', this)" data-choice="A" class="s1-multi-opt p-4 rounded-xl border-2 border-[#D8CEBC] bg-white hover:border-[#B08D57] text-left transition cursor-pointer flex items-start gap-3">
+                            <span class="w-6 h-6 rounded border-2 border-[#B08D57] flex-shrink-0 flex items-center justify-center text-xs font-black text-[#B08D57] check-box mt-0.5">A</span>
+                            <span>帶有一點佩服他的勇氣，敢跟巡警嗆聲</span>
+                        </button>
+                        <button type="button" onclick="toggleHardmanOption('B', this)" data-choice="B" class="s1-multi-opt p-4 rounded-xl border-2 border-[#D8CEBC] bg-white hover:border-[#B08D57] text-left transition cursor-pointer flex items-start gap-3">
+                            <span class="w-6 h-6 rounded border-2 border-[#B08D57] flex-shrink-0 flex items-center justify-center text-xs font-black text-[#B08D57] check-box mt-0.5">B</span>
+                            <span>真心稱讚他是地方英雄、願意一起幫忙</span>
+                        </button>
+                        <button type="button" onclick="toggleHardmanOption('C', this)" data-choice="C" class="s1-multi-opt p-4 rounded-xl border-2 border-[#D8CEBC] bg-white hover:border-[#B08D57] text-left transition cursor-pointer flex items-start gap-3">
+                            <span class="w-6 h-6 rounded border-2 border-[#B08D57] flex-shrink-0 flex items-center justify-center text-xs font-black text-[#B08D57] check-box mt-0.5">C</span>
+                            <span>認為他一定會打贏巡警</span>
+                        </button>
+                        <button type="button" onclick="toggleHardmanOption('D', this)" data-choice="D" class="s1-multi-opt p-4 rounded-xl border-2 border-[#D8CEBC] bg-white hover:border-[#B08D57] text-left transition cursor-pointer flex items-start gap-3">
+                            <span class="w-6 h-6 rounded border-2 border-[#B08D57] flex-shrink-0 flex items-center justify-center text-xs font-black text-[#B08D57] check-box mt-0.5">D</span>
+                            <span>帶著嘲笑與無奈，看你還能硬撐多久</span>
+                        </button>
+                        <button type="button" onclick="toggleHardmanOption('E', this)" data-choice="E" class="s1-multi-opt p-4 rounded-xl border-2 border-[#D8CEBC] bg-white hover:border-[#B08D57] text-left transition cursor-pointer flex items-start gap-3">
+                            <span class="w-6 h-6 rounded border-2 border-[#B08D57] flex-shrink-0 flex items-center justify-center text-xs font-black text-[#B08D57] check-box mt-0.5">E</span>
+                            <span>單純覺得他身材很壯碩</span>
+                        </button>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="submitHardmanMulti()" class="px-6 py-2.5 rounded-xl bg-[#231F20] text-[#FCF9F2] font-bold hover:bg-[#3A3435] transition cursor-pointer shadow">
+                            確認答案
+                        </button>
+                        <span id="s1-multi-count" class="text-sm text-[#5A534E] font-medium">已選取：0 / 2 項</span>
+                    </div>
+
+                    <div id="s1-multi-wrong" class="hidden mt-4 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm font-medium">
+                        提示：眾人最後「議論一回、批評一回，亦就散去」，沒有人真的站出來幫忙，所以這句「硬漢！」其實包含了<strong>一絲佩服</strong>與<strong>無奈冷眼旁觀</strong>喔！請再確認選取的兩個答案。
+                    </div>
+
+                    <div id="s1-emotion-card" class="hidden mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-[#F4EFE6] border border-[#D8CEBC]">
+                            <span class="text-xs font-bold text-[#B08D57] uppercase block mb-1">表面情緒</span>
+                            <p class="font-bold text-[#231F20]">一絲佩服</p>
+                            <p class="text-sm text-[#5A534E] mt-1">敬佩得參敢頂嘴、敢為不公平發聲的骨氣。</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-[#F4EFE6] border border-[#D8CEBC]">
+                            <span class="text-xs font-bold text-[#A8322D] uppercase block mb-1">深層情緒</span>
+                            <p class="font-bold text-[#231F20]">嘲笑與無奈</p>
+                            <p class="text-sm text-[#5A534E] mt-1">暗藏「看你能硬撐多久」的悲觀，最後眾人議論完還是散去，留下得參一人。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 下一關按鈕 -->
+                <div class="flex justify-end">
+                    <button id="s1-next-btn" onclick="goToStage(2)" disabled class="btn-primary px-8 py-3 rounded-xl font-bold inline-flex items-center gap-2 opacity-40 cursor-not-allowed">
+                        <span>前往第二關</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 第二關：生存陣營抉擇 ==================== -->
+        <section id="stage-2" class="stage-section">
+            <div class="paper-panel rounded-2xl p-6 md:p-10">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6 pb-4 border-b border-[#D8CEBC]">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-[#B08D57] uppercase">Stage 02 / 04</span>
+                        <h2 class="font-serif-tc text-2xl md:text-3xl font-black text-[#231F20]">生存陣營抉擇</h2>
+                    </div>
+                </div>
+
+                <!-- 任務 1：找出三個關鍵線索句 -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold mb-2 flex items-start gap-2">
+                        <span class="w-6 h-6 rounded-full bg-[#A8322D] text-white text-sm flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                        <span class="flex-1 min-w-0 leading-relaxed">請點擊文本中反映「忍讓與歸咎命運」的 3 處關鍵句。<span class="inline-block whitespace-nowrap text-[#5A534E]">（已找到 <span id="s2-clue-count" class="text-[#A8322D]">0</span>/3）</span></span>
+                    </h3>
+                    <p class="text-xs md:text-sm text-[#5A534E] mb-2">小提示：點擊句子中任一處文字即可自動整句標示。</p>
+                    <div class="bg-[#F4EFE6] border border-[#D8CEBC] rounded-xl p-5 md:p-6 mt-3">
+                        <p class="font-serif-tc text-lg md:text-xl leading-loose text-[#231F20]">
+                            「寬心罷！」妻子說，「這幾天的所得，買一桿新的還給人家，剩下的猶足贖取那金花回來。休息罷，明天亦不用出去，新春要的物件，大概準備下，但是，
+                            <span onclick="findWifeClue(1)" id="wife-target-1" class="wife-target">今年運氣太壞</span>，
+                            <span onclick="findWifeClue(2)" id="wife-target-2" class="wife-target">怕運裡帶有官符</span>，經這一回事，
+                            <span onclick="findWifeClue(3)" id="wife-target-3" class="wife-target">明年快就出運，亦不一定</span>。」
+                        </p>
+                    </div>
+
+                    <!-- 線索解說卡區 -->
+                    <div id="s2-clues-feedback" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+                        <div id="wife-note-1" class="hidden p-3.5 rounded-lg bg-white border-l-4 border-[#A8322D] shadow-sm text-sm">
+                            <strong class="block text-[#A8322D] mb-1">1. 今年運氣太壞</strong>
+                            不怪殖民制度與惡警的欺壓，反而把遭受羞辱歸咎於自己「運氣不好」。
+                        </div>
+                        <div id="wife-note-2" class="hidden p-3.5 rounded-lg bg-white border-l-4 border-[#B08D57] shadow-sm text-sm">
+                            <strong class="block text-[#B08D57] mb-1">2. 怕運裡帶有官符</strong>
+                            小人物對「官符」（官司／公權力）充滿恐懼，沒想到這句話後來一語成讖……
+                        </div>
+                        <div id="wife-note-3" class="hidden p-3.5 rounded-lg bg-white border-l-4 border-[#231F20] shadow-sm text-sm">
+                            <strong class="block text-[#231F20] mb-1">3. 明年快就出運，亦不一定</strong>
+                            把希望寄託在虛無的「明年轉運」，反映台灣小人物認命、自我安慰的無奈。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 任務 2：陣營二選一 -->
+                <div class="pt-6 border-t border-[#D8CEBC] mb-8">
+                    <h3 class="text-lg font-bold mb-4 flex items-start gap-2">
+                        <span class="w-6 h-6 rounded-full bg-[#B08D57] text-white text-sm flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                        <span class="flex-1 min-w-0 leading-relaxed">生存立場二選一：如果是你，你會支持誰？</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <button onclick="chooseCamp('wife')" id="camp-wife" class="p-5 rounded-xl border-2 border-[#D8CEBC] bg-white hover:border-[#B08D57] text-left transition cursor-pointer">
+                            <span class="inline-block px-2 py-0.5 rounded bg-[#B08D57]/20 text-[#8B6A3A] text-xs font-bold mb-2">A 陣營</span>
+                            <h4 class="font-serif-tc text-xl font-bold mb-1">支持妻子</h4>
+                            <p class="text-sm text-[#5A534E]">退一步海闊天空，平安過年最重要。</p>
+                        </button>
+                        <button onclick="chooseCamp('deshen')" id="camp-deshen" class="p-5 rounded-xl border-2 border-[#D8CEBC] bg-white hover:border-[#A8322D] text-left transition cursor-pointer">
+                            <span class="inline-block px-2 py-0.5 rounded bg-[#A8322D]/15 text-[#A8322D] text-xs font-bold mb-2">B 陣營</span>
+                            <h4 class="font-serif-tc text-xl font-bold mb-1">支持得參</h4>
+                            <p class="text-sm text-[#5A534E]">做官的不能任意凌辱人民！</p>
+                        </button>
+                    </div>
+
+                    <!-- 陣營結果與解鎖線索 -->
+                    <div id="s2-camp-result" class="hidden mt-5 p-5 rounded-xl bg-[#A8322D]/8 border-2 border-[#A8322D]/40">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-[#A8322D] font-bold">解鎖線索 2：小人物的順從與孤立</span>
+                            <span id="s2-camp-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#231F20] text-white"></span>
+                        </div>
+                        <!-- 模擬課堂對比統計條 -->
+                        <div class="mb-3">
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span>現實生存考量（多數台灣人的順從）72%</span>
+                                <span>挺身反抗（得參的孤立）28%</span>
+                            </div>
+                            <div class="w-full h-3 rounded-full bg-[#D8CEBC] overflow-hidden flex">
+                                <div class="h-full bg-[#B08D57]" style="width: 72%;"></div>
+                                <div class="h-full bg-[#A8322D]" style="width: 28%;"></div>
+                            </div>
+                        </div>
+                        <p class="text-[#231F20] leading-relaxed text-sm md:text-base">
+                            無論你選哪一邊，都很真實！在殖民統治下，<strong>大多數台灣小人物都像妻子與路人一樣選擇順從與忍讓</strong>，把不公歸咎於「運氣」與「官符」；正因如此，堅持不肯低頭的得參才顯得如此孤立無援。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 下一關按鈕 -->
+                <div class="flex flex-col items-end gap-2">
+                    <button id="s2-next-btn" onclick="goToStage(3)" disabled class="btn-primary px-8 py-3 rounded-xl font-bold inline-flex items-center gap-2 opacity-40 cursor-not-allowed">
+                        <span>前往第三關</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </button>
+                    <p id="s2-next-hint" class="text-xs font-bold text-[#A8322D]">請先找出 3 處關鍵句並完成陣營抉擇</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 第三關：曉景氛圍剪輯師 ==================== -->
+        <section id="stage-3" class="stage-section">
+            <div class="paper-panel rounded-2xl p-6 md:p-10">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6 pb-4 border-b border-current/20">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-[#D4A359] uppercase">Stage 03 / 04</span>
+                        <h2 class="font-serif-tc text-2xl md:text-3xl font-black ink-text">曉景氛圍剪輯師</h2>
+                    </div>
+                </div>
+
+                <!-- 原文展示 -->
+                <div class="rounded-xl p-5 md:p-6 mb-6 border border-current/20 bg-black/10">
+                    <p class="font-serif-tc text-lg md:text-2xl leading-loose ink-text">
+                        「此時，天色還未大亮，在曉景朦朧中，市上人聲，早就沸騰，使人愈感到『<span class="font-black text-[#D4A359] underline decoration-2 underline-offset-4">年華垂盡，人生頃刻</span>』的悵惘。」
+                    </p>
+                </div>
+
+                <!-- 互動設計：氛圍切換滑桿 -->
+                <div class="p-5 rounded-xl border border-current/20 bg-black/15 mb-8">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="font-bold text-sm md:text-base">🎬 拖曳滑桿，切換導演鏡頭色調：</span>
+                        <span id="mood-label" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-600 text-white">目前：清晨灰濛（得參的孤寂）</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="0" id="mood-slider" oninput="updateMoodSlider(this.value)" class="mood-slider w-full mb-3">
+                    <div class="flex justify-between text-xs font-medium opacity-80">
+                        <span>← 清晨灰濛（冷色調／得參）</span>
+                        <span>除夕沸騰（暖紅燈籠／眾人團圓） →</span>
+                    </div>
+                </div>
+
+                <!-- 選擇題 -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold mb-4 ink-text">
+                        「年華垂盡，人生頃刻」除了指歲末時間飛逝，還暗示了什麼？
+                    </h3>
+                    <div class="grid grid-cols-1 gap-3" id="s3-options">
+                        <button onclick="checkStage3Quiz('A', this)" class="s3-opt p-4 rounded-xl border-2 border-current/25 hover:border-[#D4A359] text-left transition cursor-pointer bg-white/5">
+                            <span class="font-bold text-[#D4A359] mr-2">A.</span>
+                            市場生意太好，得參後悔太晚出門擺攤
+                        </button>
+                        <button onclick="checkStage3Quiz('B', this)" class="s3-opt p-4 rounded-xl border-2 border-current/25 hover:border-[#D4A359] text-left transition cursor-pointer bg-white/5">
+                            <span class="font-bold text-[#D4A359] mr-2">B.</span>
+                            小人物終年勞苦，平靜安穩的日子極其短暫與無常
+                        </button>
+                        <button onclick="checkStage3Quiz('C', this)" class="s3-opt p-4 rounded-xl border-2 border-current/25 hover:border-[#D4A359] text-left transition cursor-pointer bg-white/5">
+                            <span class="font-bold text-[#D4A359] mr-2">C.</span>
+                            慶祝新的一年即將到來，覺得人生充滿希望
+                        </button>
+                    </div>
+
+                    <div id="s3-wrong-msg" class="hidden mt-4 p-3 rounded-lg bg-amber-900/50 border border-amber-400 text-amber-100 text-sm">
+                        再感受一下冷暖對比！周圍越熱鬧、越要團圓，剛被羞辱完的得參心裡越是感到什麼？
+                    </div>
+
+                    <!-- 解鎖雙層意涵卡片 -->
+                    <div id="s3-analysis" class="hidden mt-5 p-5 rounded-xl bg-[#D4A359]/15 border-2 border-[#D4A359]">
+                        <div class="font-bold text-[#D4A359] mb-3">✨ 解鎖線索 3：「年華垂盡，人生頃刻」的完整意涵</div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm md:text-base">
+                            <div class="p-3.5 rounded-lg bg-black/20">
+                                <strong class="block text-[#DFC699] mb-1">表層意涵</strong>
+                                這句話通常帶有<strong>感慨時光飛逝、生命無常或對過往歲月惋惜</strong>的情感。
+                            </div>
+                            <div class="p-3.5 rounded-lg bg-black/20">
+                                <strong class="block text-[#DFC699] mb-1">深層伏筆</strong>
+                                在熱鬧的團圓氣氛中，反襯小人物的渺小與無常，<strong>也暗示後面秦得參的人生也要結束了（伏筆）</strong>。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 下一關按鈕 -->
+                <div class="flex justify-end">
+                    <button id="s3-next-btn" onclick="goToStage(4)" disabled class="btn-primary px-8 py-3 rounded-xl font-bold inline-flex items-center gap-2 opacity-40 cursor-not-allowed">
+                        <span>前往第四關（最終懸念）</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 第四關：片尾懸念——法庭預告片 ==================== -->
+        <section id="stage-4" class="stage-section">
+            <div class="paper-panel rounded-2xl p-6 md:p-10 text-center relative overflow-hidden">
+                <span class="text-xs font-bold tracking-[0.3em] text-[#A8322D] uppercase">Stage 04 / 04・Final Cliffhanger</span>
+                <h2 class="font-serif-tc text-2xl md:text-3xl font-black text-[#F4EFE6] mt-2 mb-6">片尾懸念：法庭預告片</h2>
+
+                <!-- 戲劇性暗場斷點 -->
+                <div class="py-8 md:py-12 px-4 mb-8 border-y border-[#6B211E] bg-black/40">
+                    <p class="text-xs tracking-[0.4em] text-[#B08D57] mb-3">畫面驟暗・時間凝結</p>
+                    <p class="font-serif-tc text-2xl md:text-4xl font-black text-[#F4EFE6] tracking-wider">
+                        「當這時參<span class="text-[#A8322D]">又遇到那巡警</span>。」
+                    </p>
+                </div>
+
+                <!-- 編劇預測任務 -->
+                <div class="text-left max-w-2xl mx-auto mb-8">
+                    <h3 class="text-lg font-bold text-[#F4EFE6] mb-4 text-center">
+                        如果你是編劇，請點選一句「下集新聞標題」來預測接下來的劇情：
+                    </h3>
+                    <div class="grid grid-cols-1 gap-3">
+                        <button onclick="predictEnding('A', this)" class="s4-opt p-4 rounded-xl border border-[#6B211E] bg-white/5 hover:bg-white/10 text-left text-[#F4EFE6] transition cursor-pointer">
+                            <span class="font-bold text-[#B08D57] mr-2">A.</span>
+                            巡警突然良心發現，當街向秦得參鞠躬道歉
+                        </button>
+                        <button onclick="predictEnding('B', this)" class="s4-opt p-4 rounded-xl border border-[#6B211E] bg-white/5 hover:bg-white/10 text-left text-[#F4EFE6] transition cursor-pointer">
+                            <span class="font-bold text-[#B08D57] mr-2">B.</span>
+                            得參再度忍氣吞聲，順利帶著菜錢回家圍爐
+                        </button>
+                        <button onclick="predictEnding('C', this)" class="s4-opt p-4 rounded-xl border border-[#6B211E] bg-white/5 hover:bg-white/10 text-left text-[#F4EFE6] transition cursor-pointer">
+                            <span class="font-bold text-[#B08D57] mr-2">C.</span>
+                            衝突爆發！妻子擔憂的「官符」一語成讖，得參被送上法庭
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 預告片轉場卡片 -->
+                <div id="s4-trailer-card" class="hidden max-w-2xl mx-auto p-6 md:p-8 rounded-xl bg-gradient-to-br from-[#5C1916] to-[#1F0B0A] border-2 border-[#D4A359] shadow-2xl text-left">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-0.5 bg-[#D4A359] text-[#231F20] text-xs font-black tracking-widest rounded">NEXT EPISODE</span>
+                        <span class="text-xs text-[#DFC699] font-bold">解鎖線索 4／4</span>
+                    </div>
+                    <h4 class="font-serif-tc text-2xl md:text-3xl font-black text-white mb-3">下一幕：法庭審判</h4>
+                    <p id="s4-feedback-text" class="text-[#F4EFE6]/90 leading-relaxed mb-4"></p>
+                    <p class="text-sm text-[#DFC699] border-t border-[#D4A359]/30 pt-3">
+                        <strong>前後呼應：</strong>還記得第二關裡，妻子擔心的「<strong>怕運裡帶有官符</strong>」嗎？這句話在這裡一語成讖——秦得參即將站上殖民體制的法庭。請翻開下一段課文！
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="text-center text-xs py-5 opacity-60 relative z-10">
+        賴和〈一桿「稱仔」〉課堂互動網頁遊戲｜《秦得參的除夕倒數》
+    </footer>
+
+    <!-- 遊戲邏輯腳本 -->
+    <script>
+        // 簡易 Web Audio API 音效產生器（免外部音檔）
+        let audioCtx = null;
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            try {
+                const ctx = ensureAudioCtx();
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'correct') {
+                    // 清脆上揚雙音（答對）
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                } else if (type === 'wrong') {
+                    // 低沉短促雙音（答錯）
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.setValueAtTime(185, now + 0.12);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.start(now);
+                    osc.stop(now + 0.32);
+                }
+            } catch (e) {
+                console.warn('音效播放失敗：', e);
+            }
+        }
+
+        // 極度悲傷的循環 BGM（A小調緩慢琶音 + 低音持續音）
+        const bgmState = {
+            playing: false,
+            userMuted: false,
+            timerId: null,
+            step: 0,
+            masterGain: null
+        };
+
+        // 每個小節：[低音, 琶音1, 琶音2, 琶音3]
+        const sadProgression = [
+            [110.00, 220.00, 261.63, 329.63], // Am (A2, A3, C4, E4)
+            [87.31,  174.61, 220.00, 261.63], // F  (F2, F3, A3, C4)
+            [65.41,  196.00, 246.94, 329.63], // Em/C (C2, G3, B3, E4)
+            [82.41,  164.81, 207.65, 246.94]  // E7 (E2, E3, G#3, B3)
+        ];
+
+        function playSadNote(freq, duration, peakGain, type = 'sine') {
+            const ctx = ensureAudioCtx();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(760, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(peakGain, now + 0.35);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(bgmState.masterGain);
+
+            osc.start(now);
+            osc.stop(now + duration + 0.05);
+        }
+
+        function updateBGMButtonUI() {
+            const btn = document.getElementById('bgm-toggle-btn');
+            const icon = document.getElementById('bgm-icon');
+            const label = document.getElementById('bgm-label');
+            if (!btn || !icon || !label) return;
+
+            btn.setAttribute('aria-pressed', bgmState.playing ? 'true' : 'false');
+            if (bgmState.playing) {
+                icon.textContent = '♫';
+                label.textContent = '悲傷 BGM：開';
+                btn.classList.add('bg-[#A8322D]/15', 'border-[#A8322D]', 'text-[#82221E]');
+            } else {
+                icon.textContent = '♪';
+                label.textContent = '悲傷 BGM：關';
+                btn.classList.remove('bg-[#A8322D]/15', 'border-[#A8322D]', 'text-[#82221E]');
+            }
+        }
+
+        function scheduleSadStep() {
+            if (!bgmState.playing) return;
+            try {
+                const barIndex = Math.floor(bgmState.step / 4) % sadProgression.length;
+                const beatIndex = bgmState.step % 4;
+                const chord = sadProgression[barIndex];
+
+                // 每小節第一拍落下沉重低音
+                if (beatIndex === 0) {
+                    playSadNote(chord[0], 4.8, 0.22, 'triangle');
+                }
+                // 緩慢悲傷琶音
+                const noteFreq = chord[1 + (beatIndex % 3)];
+                playSadNote(noteFreq, 2.6, 0.12, 'sine');
+
+                bgmState.step += 1;
+            } catch (e) {
+                console.warn('BGM 播放失敗：', e);
+            }
+        }
+
+        function startBGM() {
+            if (bgmState.playing || bgmState.userMuted) return;
+            try {
+                const ctx = ensureAudioCtx();
+                if (!bgmState.masterGain) {
+                    bgmState.masterGain = ctx.createGain();
+                    bgmState.masterGain.gain.setValueAtTime(0.45, ctx.currentTime);
+                    bgmState.masterGain.connect(ctx.destination);
+                }
+                bgmState.playing = true;
+                updateBGMButtonUI();
+                scheduleSadStep();
+                bgmState.timerId = setInterval(scheduleSadStep, 1250);
+            } catch (e) {
+                console.warn('啟動 BGM 失敗：', e);
+            }
+        }
+
+        function stopBGM(byUser = false) {
+            if (byUser) bgmState.userMuted = true;
+            bgmState.playing = false;
+            if (bgmState.timerId) {
+                clearInterval(bgmState.timerId);
+                bgmState.timerId = null;
+            }
+            updateBGMButtonUI();
+        }
+
+        function toggleBGM() {
+            if (bgmState.playing) {
+                stopBGM(true);
+            } else {
+                bgmState.userMuted = false;
+                startBGM();
+            }
+        }
+
+        // 首次互動自動啟動悲傷 BGM（若使用者未手動關閉）
+        document.addEventListener('pointerdown', function autoStartOnce() {
+            if (!bgmState.userMuted && !bgmState.playing) {
+                startBGM();
+            }
+            document.removeEventListener('pointerdown', autoStartOnce);
+        }, { passive: true });
+
+        // 遊戲狀態追蹤
+        const state = {
+            cluesCollected: [false, false, false, false], // 對應 4 關線索
+            s1QuizSolved: false,
+            s1MultiSolved: false,
+            s1MultiSelected: new Set(),
+            wifeCluesFound: { 1: false, 2: false, 3: false },
+            campChosen: false
+        };
+
+        // 更新頂部線索計數與進度條
+        function updateHUD(stageNumber) {
+            const count = state.cluesCollected.filter(Boolean).length;
+            document.getElementById('clue-count').textContent = count;
+            
+            const header = document.getElementById('game-header');
+            const label = document.getElementById('header-stage-label');
+            const bar = document.getElementById('progress-bar');
+
+            if (stageNumber === 0) {
+                header.classList.add('hidden');
+            } else {
+                header.classList.remove('hidden');
+                const names = ['', '第一關', '第二關', '第三關', '第四關'];
+                label.textContent = names[stageNumber] || '';
+                const pct = Math.min(100, (count / 4) * 100);
+                bar.style.width = `${pct}%`;
+            }
+        }
+
+        // 切換關卡並同步調整背景氛圍
+        function goToStage(num) {
+            // 隱藏所有區段
+            document.querySelectorAll('.stage-section').forEach(el => el.classList.remove('active'));
+            // 清除特殊背景主題
+            document.body.classList.remove('mood-cold', 'mood-warm', 'mood-noir');
+            document.getElementById('lantern-decor').classList.add('hidden');
+
+            const targetId = num === 0 ? 'stage-home' : `stage-${num}`;
+            document.getElementById(targetId).classList.add('active');
+
+            // 特定關卡的氛圍設定
+            if (num === 3) {
+                document.getElementById('mood-slider').value = 0;
+                updateMoodSlider(0);
+            } else if (num === 4) {
+                document.body.classList.add('mood-noir');
+            }
+
+            updateHUD(num);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startGame() {
+            bgmState.userMuted = false;
+            startBGM();
+            goToStage(1);
+        }
+
+        // 第一關：青草膏選擇題
+        function checkStage1Quiz(choice, btn) {
+            const wrongMsg = document.getElementById('s1-wrong-msg');
+            const analysis = document.getElementById('s1-analysis');
+
+            // 重置按鈕邊框樣式
+            document.querySelectorAll('.s1-opt').forEach(b => {
+                b.classList.remove('border-[#A8322D]', 'bg-[#A8322D]/10', 'ring-2', 'ring-[#A8322D]');
+            });
+
+            if (choice === 'B') {
+                playSound('correct');
+                btn.classList.add('border-[#A8322D]', 'bg-[#A8322D]/10', 'ring-2', 'ring-[#A8322D]');
+                wrongMsg.classList.add('hidden');
+                analysis.classList.remove('hidden');
+
+                state.s1QuizSolved = true;
+
+                // 解鎖第 2 題「硬漢！」多選區
+                const part2 = document.getElementById('s1-part2-container');
+                part2.classList.remove('opacity-50', 'pointer-events-none');
+                const lockHint = document.getElementById('s1-part2-lock-hint');
+                if (lockHint) lockHint.classList.add('hidden');
+
+                checkStage1Completion();
+            } else {
+                playSound('wrong');
+                btn.classList.add('border-amber-500', 'bg-amber-50');
+                wrongMsg.classList.remove('hidden');
+            }
+        }
+
+        // 第一關：「硬漢！」多選切換
+        function toggleHardmanOption(choice, btn) {
+            if (state.s1MultiSolved) return;
+
+            btn.classList.remove('correct-hit', 'wrong-hit');
+
+            if (state.s1MultiSelected.has(choice)) {
+                state.s1MultiSelected.delete(choice);
+                btn.classList.remove('selected');
+            } else {
+                state.s1MultiSelected.add(choice);
+                btn.classList.add('selected');
+            }
+            document.getElementById('s1-multi-count').textContent = `已選取：${state.s1MultiSelected.size} / 2 項`;
+        }
+
+        // 第一關：「硬漢！」多選驗證（只要有選到 A 與 D 就過關，不用再按掉原本選錯的選項）
+        function submitHardmanMulti() {
+            const wrongEl = document.getElementById('s1-multi-wrong');
+            const cardEl = document.getElementById('s1-emotion-card');
+            const hasA = state.s1MultiSelected.has('A');
+            const hasD = state.s1MultiSelected.has('D');
+
+            // 先清除舊的對錯樣式，再依本次選取結果上色
+            document.querySelectorAll('.s1-multi-opt').forEach(b => {
+                b.classList.remove('correct-hit', 'wrong-hit');
+            });
+
+            if (hasA && hasD) {
+                playSound('correct');
+                state.s1MultiSolved = true;
+                wrongEl.classList.add('hidden');
+                cardEl.classList.remove('hidden');
+
+                document.querySelectorAll('.s1-multi-opt').forEach(b => {
+                    const c = b.getAttribute('data-choice');
+                    b.classList.remove('selected');
+                    if (c === 'A' || c === 'D') {
+                        b.classList.add('correct-hit');
+                    } else if (state.s1MultiSelected.has(c)) {
+                        b.classList.add('wrong-hit');
+                    }
+                });
+
+                checkStage1Completion();
+            } else {
+                playSound('wrong');
+                wrongEl.classList.remove('hidden');
+
+                document.querySelectorAll('.s1-multi-opt').forEach(b => {
+                    const c = b.getAttribute('data-choice');
+                    if (state.s1MultiSelected.has(c)) {
+                        b.classList.remove('selected');
+                        if (c === 'A' || c === 'D') {
+                            b.classList.add('correct-hit');
+                        } else {
+                            b.classList.add('wrong-hit');
+                        }
+                    }
+                });
+            }
+        }
+
+        // 第一關完成判定：必須同時答對「青草膏」與「硬漢！」
+        function checkStage1Completion() {
+            if (state.s1QuizSolved && state.s1MultiSolved) {
+                state.cluesCollected[0] = true;
+                updateHUD(1);
+
+                const nextBtn = document.getElementById('s1-next-btn');
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+            }
+        }
+
+        // 第二關：找出妻子的 3 處關鍵句（寬鬆點擊整句高亮）
+        function findWifeClue(id) {
+            if (!state.wifeCluesFound[id]) {
+                playSound('correct');
+                state.wifeCluesFound[id] = true;
+                document.getElementById(`wife-target-${id}`).classList.add('found');
+                document.getElementById(`wife-note-${id}`).classList.remove('hidden');
+
+                const foundTotal = Object.values(state.wifeCluesFound).filter(Boolean).length;
+                document.getElementById('s2-clue-count').textContent = foundTotal;
+                checkStage2Completion();
+            }
+        }
+
+        // 第二關：陣營二選一
+        function chooseCamp(camp) {
+            state.campChosen = true;
+            const wifeBtn = document.getElementById('camp-wife');
+            const deshenBtn = document.getElementById('camp-deshen');
+            const badge = document.getElementById('s2-camp-badge');
+
+            wifeBtn.classList.remove('ring-2', 'ring-[#B08D57]', 'bg-[#B08D57]/10');
+            deshenBtn.classList.remove('ring-2', 'ring-[#A8322D]', 'bg-[#A8322D]/10');
+
+            if (camp === 'wife') {
+                wifeBtn.classList.add('ring-2', 'ring-[#B08D57]', 'bg-[#B08D57]/10');
+                badge.textContent = '你選擇了：支持妻子';
+            } else {
+                deshenBtn.classList.add('ring-2', 'ring-[#A8322D]', 'bg-[#A8322D]/10');
+                badge.textContent = '你選擇了：支持得參';
+            }
+
+            document.getElementById('s2-camp-result').classList.remove('hidden');
+            checkStage2Completion();
+        }
+
+        function checkStage2Completion() {
+            const allCluesFound = Object.values(state.wifeCluesFound).every(Boolean);
+            const nextBtn = document.getElementById('s2-next-btn');
+            const nextHint = document.getElementById('s2-next-hint');
+
+            if (allCluesFound && state.campChosen) {
+                state.cluesCollected[1] = true;
+                updateHUD(2);
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+                if (nextHint) nextHint.classList.add('hidden');
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.classList.add('opacity-40', 'cursor-not-allowed');
+                if (nextHint) {
+                    nextHint.classList.remove('hidden');
+                    if (allCluesFound && !state.campChosen) {
+                        nextHint.textContent = '已完成找線索，請再選擇「支持妻子」或「支持得參」陣營！';
+                    } else if (!allCluesFound && state.campChosen) {
+                        nextHint.textContent = '已完成陣營抉擇，請再找齊 3 處關鍵句！';
+                    } else {
+                        nextHint.textContent = '請先找出 3 處關鍵句並完成陣營抉擇';
+                    }
+                }
+            }
+        }
+
+        // 第三關：曉景氛圍滑桿切換
+        function updateMoodSlider(val) {
+            const label = document.getElementById('mood-label');
+            const lantern = document.getElementById('lantern-decor');
+
+            if (val < 50) {
+                document.body.classList.add('mood-cold');
+                document.body.classList.remove('mood-warm');
+                lantern.classList.add('hidden');
+                label.textContent = '目前：清晨灰濛（得參的孤寂）';
+                label.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-600 text-white';
+            } else {
+                document.body.classList.remove('mood-cold');
+                document.body.classList.add('mood-warm');
+                lantern.classList.remove('hidden');
+                label.textContent = '目前：除夕沸騰（眾人的團圓）';
+                label.className = 'text-xs font-bold px-3 py-1 rounded-full bg-[#C42B24] text-[#FFE5B4] border border-[#D4A359]';
+            }
+        }
+
+        // 第三關：選擇題
+        function checkStage3Quiz(choice, btn) {
+            const wrongMsg = document.getElementById('s3-wrong-msg');
+            const analysis = document.getElementById('s3-analysis');
+
+            document.querySelectorAll('.s3-opt').forEach(b => {
+                b.classList.remove('border-[#D4A359]', 'bg-[#D4A359]/20', 'ring-2', 'ring-[#D4A359]');
+            });
+
+            if (choice === 'B') {
+                playSound('correct');
+                btn.classList.add('border-[#D4A359]', 'bg-[#D4A359]/20', 'ring-2', 'ring-[#D4A359]');
+                wrongMsg.classList.add('hidden');
+                analysis.classList.remove('hidden');
+
+                state.cluesCollected[2] = true;
+                updateHUD(3);
+
+                const nextBtn = document.getElementById('s3-next-btn');
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+            } else {
+                playSound('wrong');
+                wrongMsg.classList.remove('hidden');
+            }
+        }
+
+        // 第四關：預測結局與預告片轉場
+        function predictEnding(choice, btn) {
+            const card = document.getElementById('s4-trailer-card');
+            const feedback = document.getElementById('s4-feedback-text');
+
+            document.querySelectorAll('.s4-opt').forEach(b => {
+                b.classList.remove('border-[#D4A359]', 'bg-[#A8322D]/35', 'ring-2', 'ring-[#D4A359]');
+                b.classList.add('border-[#6B211E]', 'bg-white/5');
+            });
+
+            if (btn) {
+                btn.classList.remove('border-[#6B211E]', 'bg-white/5');
+                btn.classList.add('border-[#D4A359]', 'bg-[#A8322D]/35', 'ring-2', 'ring-[#D4A359]');
+            }
+
+            if (choice === 'C') {
+                playSound('correct');
+                feedback.innerHTML = '<strong>完全命中編劇的安排！</strong> 壓抑到極點的矛盾終於在除夕當天爆發，得參無法再忍受羞辱，衝突將他直接推向了殖民者的法庭。';
+            } else {
+                playSound('wrong');
+                feedback.innerHTML = '如果真是這樣，故事就會是個圓滿的除夕夜了——可惜在賴和的筆下，現實更殘酷。<strong>衝突最終爆發</strong>，得參並沒能回家圍爐，而是被送上了法庭。';
+            }
+
+            card.classList.remove('hidden');
+            state.cluesCollected[3] = true;
+            updateHUD(4);
+
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // 重新挑戰
+        function resetGame() {
+            state.cluesCollected = [false, false, false, false];
+            state.s1QuizSolved = false;
+            state.s1MultiSolved = false;
+            state.s1MultiSelected = new Set();
+            state.wifeCluesFound = { 1: false, 2: false, 3: false };
+            state.campChosen = false;
+
+            // 重置畫面元素
+            document.getElementById('s1-analysis').classList.add('hidden');
+            document.getElementById('s1-wrong-msg').classList.add('hidden');
+            document.getElementById('s1-part2-container').classList.add('opacity-50', 'pointer-events-none');
+            const lockHint = document.getElementById('s1-part2-lock-hint');
+            if (lockHint) lockHint.classList.remove('hidden');
+            document.getElementById('s1-multi-wrong').classList.add('hidden');
+            document.getElementById('s1-multi-count').textContent = '已選取：0 / 2 項';
+            document.querySelectorAll('.s1-multi-opt').forEach(b => b.classList.remove('selected', 'correct-hit', 'wrong-hit'));
+            document.getElementById('s1-emotion-card').classList.add('hidden');
+            document.getElementById('s1-next-btn').disabled = true;
+            document.getElementById('s1-next-btn').classList.add('opacity-40', 'cursor-not-allowed');
+            document.querySelectorAll('.s1-opt').forEach(b => b.classList.remove('border-[#A8322D]', 'bg-[#A8322D]/10', 'ring-2', 'ring-[#A8322D]', 'border-amber-500', 'bg-amber-50'));
+
+            document.getElementById('s2-clue-count').textContent = '0';
+            [1, 2, 3].forEach(i => {
+                document.getElementById(`wife-target-${i}`).classList.remove('found');
+                document.getElementById(`wife-note-${i}`).classList.add('hidden');
+            });
+            document.getElementById('s2-camp-result').classList.add('hidden');
+            document.getElementById('camp-wife').classList.remove('ring-2', 'ring-[#B08D57]', 'bg-[#B08D57]/10');
+            document.getElementById('camp-deshen').classList.remove('ring-2', 'ring-[#A8322D]', 'bg-[#A8322D]/10');
+            document.getElementById('s2-next-btn').disabled = true;
+            document.getElementById('s2-next-btn').classList.add('opacity-40', 'cursor-not-allowed');
+            const s2Hint = document.getElementById('s2-next-hint');
+            if (s2Hint) {
+                s2Hint.classList.remove('hidden');
+                s2Hint.textContent = '請先找出 3 處關鍵句並完成陣營抉擇';
+            }
+
+            document.getElementById('s3-analysis').classList.add('hidden');
+            document.getElementById('s3-wrong-msg').classList.add('hidden');
+            document.getElementById('s3-next-btn').disabled = true;
+            document.getElementById('s3-next-btn').classList.add('opacity-40', 'cursor-not-allowed');
+            document.querySelectorAll('.s3-opt').forEach(b => b.classList.remove('border-[#D4A359]', 'bg-[#D4A359]/20', 'ring-2', 'ring-[#D4A359]'));
+
+            document.getElementById('s4-trailer-card').classList.add('hidden');
+            document.getElementById('s4-court-btn')?.classList.add('hidden');
+            document.querySelectorAll('.s4-opt').forEach(b => {
+                b.classList.remove('border-[#D4A359]', 'bg-[#A8322D]/35', 'ring-2', 'ring-[#D4A359]');
+                b.classList.add('border-[#6B211E]', 'bg-white/5');
+            });
+
+            goToStage(0);
+        }
+    </script>
+</body>
+</html>

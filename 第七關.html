@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>元旦的真相：一桿「稱仔」終章解密</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts: Noto Serif TC (思源宋體/明體風格) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'PMingLiU', 'MingLiU', 'serif'],
+                    },
+                    colors: {
+                        ink: '#1a1612',
+                        paper: '#f0e6d2',
+                        'paper-dark': '#e2d3b5',
+                        'paper-deep': '#d0bc96',
+                        woodcut: '#2a221b',
+                        'lamp-glow': '#d99b43',
+                        crimson: '#8c2323',
+                        'crimson-dark': '#661717',
+                        'sepia-muted': '#5c4b3a',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 全域背景：深夜油燈與復古木刻報紙氛圍 */
+        body {
+            background-color: #14100d;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(217, 155, 67, 0.12) 0%, transparent 65%),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+            color: #1a1612;
+            font-family: 'Noto Serif TC', 'PMingLiU', serif;
+            overflow-x: hidden;
+        }
+
+        /* 宣紙質感面板 */
+        .paper-panel {
+            background-color: #f0e6d2;
+            background-image: 
+                radial-gradient(ellipse at top left, rgba(255,252,240,0.6), transparent 70%),
+                radial-gradient(ellipse at bottom right, rgba(160,130,90,0.18), transparent 70%);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(92, 75, 58, 0.35);
+            position: relative;
+        }
+
+        /* 報紙雙線框裝飾 */
+        .newspaper-border {
+            border: 3px double #3d3126;
+        }
+
+        /* 可點擊的關鍵線索底線效果 */
+        .clue-span {
+            cursor: pointer;
+            border-bottom: 2px dashed #8c2323;
+            background-color: rgba(217, 155, 67, 0.15);
+            padding: 0 3px;
+            border-radius: 3px;
+            transition: all 0.25s ease;
+        }
+        .clue-span:hover {
+            background-color: rgba(140, 35, 35, 0.15);
+            color: #661717;
+        }
+        .clue-span.found {
+            background-color: rgba(140, 35, 35, 0.18);
+            border-bottom: 2px solid #8c2323;
+            color: #661717;
+            font-weight: 700;
+        }
+
+        /* 翻牌卡片 3D 效果 */
+        .flip-card {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 淡入動畫 */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeInUp 0.45s ease-out forwards;
+        }
+
+        /* 錯誤微震動回饋 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* 報紙印章風格 */
+        .stamp {
+            border: 2px solid #8c2323;
+            color: #8c2323;
+            transform: rotate(-4deg);
+            letter-spacing: 0.15em;
+            display: inline-block;
+            box-shadow: inset 0 0 0 1px rgba(140, 35, 35, 0.3);
+        }
+
+        /* 按鈕立體按壓感 */
+        .btn-retro {
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 0 #1a1612;
+        }
+        .btn-retro:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 0 #1a1612;
+        }
+        .btn-retro:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1a1612;
+        }
+        .btn-retro:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 配對選項選中狀態 */
+        .match-selected {
+            background-color: #8c2323 !important;
+            color: #f0e6d2 !important;
+            border-color: #661717 !important;
+            transform: scale(1.02);
+        }
+        .match-done {
+            background-color: #d0bc96 !important;
+            color: #3d3126 !important;
+            border-color: #5c4b3a !important;
+            opacity: 0.85;
+            cursor: default;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-3 sm:p-6 md:p-8">
+
+    <!-- 主容器：模擬日治時期《臺灣民報》特刊頁面 -->
+    <div class="w-full max-w-5xl mx-auto">
+
+        <!-- 報頭 Header -->
+        <header class="text-center mb-6 sm:mb-8">
+            <div class="inline-flex items-center gap-2 text-lamp-glow text-xs sm:text-sm tracking-[0.25em] mb-2 border-b border-lamp-glow/40 pb-1">
+                <span>大正十五年（一九二六）</span>
+                <span>✦</span>
+                <span>文學解密特刊</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-paper tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                元旦的真相
+            </h1>
+            <p class="text-paper-dark text-sm sm:text-lg mt-2 tracking-widest">
+                一桿「稱仔」終章與【後記】解密遊戲
+            </p>
+
+            <!-- 悲壯配樂與音效開關 -->
+            <div class="mt-3 flex justify-center">
+                <button type="button" onclick="toggleAudio()" id="audio-toggle-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-lamp-glow/60 bg-woodcut/90 text-lamp-glow hover:bg-woodcut transition-all tracking-wider">
+                    ♪ 悲壯配樂：開啟中（點此靜音）
+                </button>
+            </div>
+
+            <!-- 關卡導覽列 / 進度條 -->
+            <nav id="stage-nav" class="mt-6 flex flex-wrap justify-center gap-2 sm:gap-3" aria-label="關卡進度">
+                <button onclick="switchStage(1)" id="nav-btn-1" class="px-3 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold border border-lamp-glow/60 bg-lamp-glow text-ink transition-all flex items-center gap-1.5">
+                    <span>一</span><span class="hidden sm:inline">除夕夜的獨白</span>
+                </button>
+                <button onclick="switchStage(2)" id="nav-btn-2" class="px-3 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold border border-paper/30 bg-woodcut text-paper/60 transition-all flex items-center gap-1.5" disabled>
+                    <span>二</span><span class="hidden sm:inline">元旦的兩則傳聞</span>
+                </button>
+                <button onclick="switchStage(3)" id="nav-btn-3" class="px-3 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold border border-paper/30 bg-woodcut text-paper/60 transition-all flex items-center gap-1.5" disabled>
+                    <span>三</span><span class="hidden sm:inline">賴和的【後記】</span>
+                </button>
+                <button onclick="switchStage(4)" id="nav-btn-4" class="px-3 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold border border-paper/30 bg-woodcut text-paper/60 transition-all flex items-center gap-1.5" disabled>
+                    <span>結</span><span class="hidden sm:inline">解題報告</span>
+                </button>
+            </nav>
+        </header>
+
+        <!-- 自訂訊息提示框 (取代 alert) -->
+        <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[90%] px-5 py-3.5 rounded-lg bg-woodcut border-2 border-lamp-glow text-paper shadow-2xl text-center text-sm sm:text-base font-semibold tracking-wide transition-all">
+        </div>
+
+        <!-- 關卡內容區 -->
+        <main class="paper-panel newspaper-border rounded-xl p-5 sm:p-8 md:p-10 min-h-[520px]">
+
+            <!-- ==========================================
+                 第一關：除夕夜的獨白（線索查找＋心境選擇）
+                 ========================================== -->
+            <section id="stage-1" class="stage-section animate-fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink/20 pb-3 mb-6">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-crimson uppercase">STAGE 01</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-ink mt-0.5">第一關：除夕夜的獨白</h2>
+                    </div>
+                    <div class="bg-paper-dark px-3 py-1.5 rounded-md border border-sepia-muted/30 text-sm font-bold text-ink">
+                        已發現線索：<span id="s1-clue-count" class="text-crimson text-base">0</span> / 3
+                    </div>
+                </div>
+
+                <p class="text-sm sm:text-base text-sepia-muted mb-5 leading-relaxed">
+                    <strong>【任務提示】</strong>請仔細閱讀下方原文，點擊文中隱藏的 <strong>3 個關鍵線索</strong>，透過右側的「文學透視鏡」看懂秦得參在除夕夜的內心轉折。
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- 原文閱讀區 -->
+                    <div class="lg:col-span-7 bg-[#f8f3e6] p-5 sm:p-7 rounded-lg border border-sepia-muted/40 shadow-inner">
+                        <div class="text-xs text-sepia-muted tracking-widest mb-3 border-b border-sepia-muted/20 pb-1">
+                            〈一桿「稱仔」〉第七段原文節選
+                        </div>
+                        <p class="text-base sm:text-xl leading-[2.1] text-ink tracking-wide text-justify">
+                            圍過爐，孩子們因明早要絕早起來開正各已睡下，在作他們<span class="clue-span" data-clue="1" onclick="revealClue(1, this)">幸福的夢</span>。參尚在室內踱來蹀去。經他妻子幾次的催促，他總沒有聽見似的，心裡只在想，總覺有一種，不明瞭的悲哀，只不住漏出幾聲的嘆息，「<span class="clue-span" data-clue="2" onclick="revealClue(2, this)">人不像個人，畜生，誰願意做。</span>這是什麼世間？活著倒不若死了快樂。」他喃喃地獨語著，忽又回憶到他<span class="clue-span" data-clue="3" onclick="revealClue(3, this)">母親死時，快樂的容貌</span>。他已懷抱著最後的覺悟。
+                        </p>
+                    </div>
+
+                    <!-- 右側：文學透視鏡 -->
+                    <div class="lg:col-span-5 space-y-3" id="s1-lens-container">
+                        <div class="text-sm font-bold text-ink flex items-center gap-2 border-b border-ink/20 pb-2">
+                            <svg class="w-4 h-4 text-crimson" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                            <span>文學透視鏡</span>
+                        </div>
+
+                        <div id="lens-placeholder" class="p-6 text-center rounded-lg border-2 border-dashed border-sepia-muted/30 text-sepia-muted text-sm">
+                            請點擊左側原文中的虛線標記處<br>以啟動文學解析
+                        </div>
+
+                        <!-- 解析卡片 1 -->
+                        <div id="lens-card-1" class="hidden p-4 rounded-lg bg-paper-dark border-l-4 border-crimson shadow-sm animate-fade-in">
+                            <div class="text-xs font-bold text-crimson mb-1">線索一｜對比／以樂寫哀</div>
+                            <h4 class="font-bold text-ink text-sm sm:text-base">「孩子們……幸福的夢」</h4>
+                            <p class="text-xs sm:text-sm text-woodcut mt-1 leading-relaxed">
+                                孩子對新年的單純期待與歡樂夢想，強烈<strong>對比</strong>秦得參內心無盡的絕望，以樂景襯哀情。
+                            </p>
+                        </div>
+
+                        <!-- 解析卡片 2 -->
+                        <div id="lens-card-2" class="hidden p-4 rounded-lg bg-paper-dark border-l-4 border-crimson shadow-sm animate-fade-in">
+                            <div class="text-xs font-bold text-crimson mb-1">線索二｜主題核心</div>
+                            <h4 class="font-bold text-ink text-sm sm:text-base">「人不像個人，畜生，誰願意做」</h4>
+                            <p class="text-xs sm:text-sm text-woodcut mt-1 leading-relaxed">
+                                呼應前文日本巡警一再怒罵他「畜生」。反映受壓迫的百姓活著<strong>毫無尊嚴</strong>，發出絕望的悲嘆。
+                            </p>
+                        </div>
+
+                        <!-- 解析卡片 3 -->
+                        <div id="lens-card-3" class="hidden p-4 rounded-lg bg-paper-dark border-l-4 border-crimson shadow-sm animate-fade-in">
+                            <div class="text-xs font-bold text-crimson mb-1">線索三｜死亡伏筆</div>
+                            <h4 class="font-bold text-ink text-sm sm:text-base">「母親死時，快樂的容貌」</h4>
+                            <p class="text-xs sm:text-sm text-woodcut mt-1 leading-relaxed">
+                                母親完成責任後滿足離世，讓秦得參產生「活著受辱，不如<strong>死後解脫快樂</strong>」的念頭。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 抉擇問題區（找齊 3 個線索後解鎖） -->
+                <div id="s1-quiz-box" class="hidden mt-8 p-5 sm:p-6 rounded-lg bg-[#e8dcc4] border-2 border-ink/30 animate-fade-in">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="stamp px-2 py-0.5 text-xs font-black">關鍵抉擇</span>
+                        <h3 class="font-bold text-base sm:text-lg text-ink">你認為「最後的覺悟」是指什麼？</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+                        <button onclick="checkS1Quiz('A', this)" class="btn-retro text-left p-4 rounded-lg bg-[#f8f3e6] border border-ink text-ink text-sm sm:text-base font-medium hover:bg-paper-dark">
+                            <span class="font-black text-crimson mr-2">A.</span>決定明天繼續乖乖忍耐，去跟警察道歉。
+                        </button>
+                        <button onclick="checkS1Quiz('B', this)" class="btn-retro text-left p-4 rounded-lg bg-[#f8f3e6] border border-ink text-ink text-sm sm:text-base font-medium hover:bg-paper-dark">
+                            <span class="font-black text-crimson mr-2">B.</span>決定與其屈辱偷生，不如起身反抗並結束生命（玉石俱焚）。
+                        </button>
+                    </div>
+                    <div id="s1-quiz-feedback" class="hidden mt-4 p-3 rounded text-sm font-semibold"></div>
+                </div>
+
+                <!-- 進入下一關按鈕 -->
+                <div id="s1-next-wrap" class="hidden mt-6 text-right animate-fade-in">
+                    <button onclick="goToStage(2)" class="btn-retro px-6 py-3 rounded-lg bg-crimson text-paper font-bold text-sm sm:text-base tracking-widest hover:bg-crimson-dark">
+                        解鎖第二關：元旦的兩則傳聞 →
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 第二關：元旦的兩則傳聞（物證追蹤＋真相拼圖）
+                 ========================================== -->
+            <section id="stage-2" class="stage-section hidden animate-fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink/20 pb-3 mb-6">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-crimson uppercase">STAGE 02</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-ink mt-0.5">第二關：元旦的兩則傳聞</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-sepia-muted">身分：鎮南威麗村記者／偵探</span>
+                </div>
+
+                <!-- 原文呈現 -->
+                <div class="bg-[#f8f3e6] p-5 sm:p-6 rounded-lg border border-sepia-muted/40 shadow-inner mb-6">
+                    <div class="text-xs text-sepia-muted tracking-widest mb-2 border-b border-sepia-muted/20 pb-1">
+                        元旦號外・街頭與參家現場紀錄
+                    </div>
+                    <p class="text-base sm:text-xl leading-[2] text-ink tracking-wide text-justify">
+                        元旦，參的家裡，忽譁然發生一陣叫喊、哀嗚、啼哭。隨後，又聽著說：「什麼都沒有嗎？」「只<span class="font-bold text-crimson border-b-2 border-crimson px-1">銀紙</span>備辦在，別的什麼都沒有。」<br>
+                        同時，市上亦盛傳著，一個夜巡的警吏，被殺在道上。
+                    </p>
+                </div>
+
+                <!-- 任務一：物證追蹤 -->
+                <div class="p-5 sm:p-6 rounded-lg bg-[#e8dcc4] border border-sepia-muted/40 mb-6">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="stamp px-2 py-0.5 text-xs font-black">任務一</span>
+                        <h3 class="font-bold text-base sm:text-lg text-ink">物證追蹤：「銀紙」呼應了課文前段哪一個伏筆？</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+                        <button onclick="checkS2Clue('A', this)" class="btn-retro p-3.5 rounded-lg bg-[#f8f3e6] border border-ink text-left text-sm font-medium hover:bg-paper-dark">
+                            <span class="font-black text-crimson mr-1">A.</span> 妻子向嫂子借金花
+                        </button>
+                        <button onclick="checkS2Clue('B', this)" class="btn-retro p-3.5 rounded-lg bg-[#f8f3e6] border border-ink text-left text-sm font-medium hover:bg-paper-dark">
+                            <span class="font-black text-crimson mr-1">B.</span> 秦得參原本為過年買的香燭與金銀紙
+                        </button>
+                        <button onclick="checkS2Clue('C', this)" class="btn-retro p-3.5 rounded-lg bg-[#f8f3e6] border border-ink text-left text-sm font-medium hover:bg-paper-dark">
+                            <span class="font-black text-crimson mr-1">C.</span> 鄰居借的新稱仔
+                        </button>
+                    </div>
+                    <div id="s2-clue-feedback" class="hidden mt-4 p-3 rounded text-sm font-semibold"></div>
+                </div>
+
+                <!-- 任務二：真相拼圖（點擊配對） -->
+                <div id="s2-match-section" class="p-5 sm:p-6 rounded-lg bg-[#e8dcc4] border border-sepia-muted/40">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="stamp px-2 py-0.5 text-xs font-black">任務二</span>
+                            <h3 class="font-bold text-base sm:text-lg text-ink">真相拼圖：配對「原文手法」與「文學效果」</h3>
+                        </div>
+                        <span class="text-xs font-bold text-crimson">完成配對：<span id="s2-match-count">0</span> / 3</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-sepia-muted mb-4">
+                        作者沒有直接寫出秦得參殺警或自殺，請先點選左側的<strong>原文</strong>，再點選右側對應的<strong>文學效果</strong>：
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 左欄：原文 -->
+                        <div class="space-y-3" id="match-left">
+                            <button onclick="selectLeft(1, this)" data-id="1" class="match-left-btn w-full p-3.5 rounded-lg bg-[#f8f3e6] border-2 border-ink/40 text-left text-sm sm:text-base font-bold transition-all hover:border-crimson">
+                                「只銀紙備辦在」
+                            </button>
+                            <button onclick="selectLeft(2, this)" data-id="2" class="match-left-btn w-full p-3.5 rounded-lg bg-[#f8f3e6] border-2 border-ink/40 text-left text-sm sm:text-base font-bold transition-all hover:border-crimson">
+                                「夜巡警吏被殺在道上」
+                            </button>
+                            <button onclick="selectLeft(3, this)" data-id="3" class="match-left-btn w-full p-3.5 rounded-lg bg-[#f8f3e6] border-2 border-ink/40 text-left text-sm sm:text-base font-bold transition-all hover:border-crimson">
+                                「元旦哀鳴啼哭」
+                            </button>
+                        </div>
+
+                        <!-- 右欄：文學效果 -->
+                        <div class="space-y-3" id="match-right">
+                            <button onclick="selectRight(2, this)" data-id="2" class="match-right-btn w-full p-3.5 rounded-lg bg-[#f8f3e6] border-2 border-ink/40 text-left text-sm transition-all hover:border-crimson">
+                                <strong>開放式留白</strong>（暗示秦得參玉石俱焚，震撼力更強）
+                            </button>
+                            <button onclick="selectRight(3, this)" data-id="3" class="match-right-btn w-full p-3.5 rounded-lg bg-[#f8f3e6] border-2 border-ink/40 text-left text-sm transition-all hover:border-crimson">
+                                <strong>以樂寫哀</strong>（歡慶新年 vs 家破人亡）
+                            </button>
+                            <button onclick="selectRight(1, this)" data-id="1" class="match-right-btn w-full p-3.5 rounded-lg bg-[#f8f3e6] border-2 border-ink/40 text-left text-sm transition-all hover:border-crimson">
+                                <strong>側面描寫／婉曲</strong>（暗示秦得參已死）
+                            </button>
+                        </div>
+                    </div>
+                    <div id="s2-match-feedback" class="hidden mt-4 p-3 rounded text-sm font-semibold"></div>
+                </div>
+
+                <!-- 進入下一關按鈕 -->
+                <div id="s2-next-wrap" class="hidden mt-6 text-right animate-fade-in">
+                    <button onclick="goToStage(3)" class="btn-retro px-6 py-3 rounded-lg bg-crimson text-paper font-bold text-sm sm:text-base tracking-widest hover:bg-crimson-dark">
+                        解鎖第三關：賴和的【後記】 →
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 第三關：賴和的【後記】（視角選擇與跨國連線）
+                 ========================================== -->
+            <section id="stage-3" class="stage-section hidden animate-fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink/20 pb-3 mb-6">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-crimson uppercase">STAGE 03</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-ink mt-0.5">第三關：賴和的【後記】</h2>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-sepia-muted">跨國連線：臺灣 ⇄ 法國</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-6">
+                    <!-- 原文 -->
+                    <div class="lg:col-span-7 bg-[#f8f3e6] p-5 sm:p-7 rounded-lg border border-sepia-muted/40 shadow-inner">
+                        <div class="text-xs text-sepia-muted tracking-widest mb-3 border-b border-sepia-muted/20 pb-1">
+                            【後記】原文
+                        </div>
+                        <p class="text-base sm:text-xl leading-[2.1] text-ink tracking-wide text-justify">
+                            這一幕悲劇，看過好久，每欲描寫出來，但一經回憶，總被悲哀填滿了腦袋，不能著筆。近日看到法朗士的<span class="font-bold text-crimson">克拉格比</span>，才覺這樣事，不一定在未開的國裡，<span class="bg-lamp-glow/25 px-1 rounded font-bold">凡強權行使的地上，總會發生</span>，遂不顧文字的陋劣，就寫出和文家批判。
+                        </p>
+                    </div>
+
+                    <!-- 翻牌卡片：法國小說〈克拉格比〉 -->
+                    <div class="lg:col-span-5">
+                        <div class="flip-card w-full h-56 cursor-pointer" id="france-card" onclick="toggleFlipCard()">
+                            <div class="flip-card-inner w-full h-full">
+                                <!-- 正面 -->
+                                <div class="flip-card-front w-full h-full rounded-lg bg-woodcut border-2 border-lamp-glow text-paper p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                                    <div class="text-xs tracking-[0.25em] text-lamp-glow mb-2">跨國檔案・點擊翻開</div>
+                                    <h3 class="text-xl font-black mb-2">法國小說〈克拉格比〉</h3>
+                                    <p class="text-xs text-paper/75">阿納托爾・法朗士著<br>揭示這段悲劇的跨國秘密</p>
+                                    <div class="mt-4 text-xs px-3 py-1 border border-lamp-glow/60 rounded text-lamp-glow">
+                                        點擊了解詳情 ↻
+                                    </div>
+                                </div>
+                                <!-- 背面 -->
+                                <div class="flip-card-back w-full h-full rounded-lg bg-[#f8f3e6] border-2 border-crimson text-ink p-5 flex flex-col justify-center shadow-lg">
+                                    <div class="text-xs font-bold text-crimson mb-1">秘密檔案已揭露</div>
+                                    <h4 class="font-black text-base mb-2">〈克拉格比〉的故事</h4>
+                                    <p class="text-xs sm:text-sm leading-relaxed text-woodcut">
+                                        法國老菜販克拉格比在賣菜時與警察起爭執，<strong>法官只採信警察說詞</strong>而將他冤判入獄。出獄後眾人冷漠排擠他，他最後在雨中孤獨走入黑夜，與秦得參一樣成為強權與不公司法下的犧牲者。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 終極選擇題 -->
+                <div class="p-5 sm:p-6 rounded-lg bg-[#e8dcc4] border-2 border-ink/30">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="stamp px-2 py-0.5 text-xs font-black">終極解密</span>
+                        <h3 class="font-bold text-base sm:text-lg text-ink">賴和寫這篇小說，並不是只想罵日本人，他真正想批判的核心是什麼？</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+                        <button onclick="checkS3Quiz('A', this)" class="btn-retro text-left p-4 rounded-lg bg-[#f8f3e6] border border-ink text-ink text-sm sm:text-base font-medium hover:bg-paper-dark">
+                            <span class="font-black text-crimson mr-2">A.</span>批判自己文筆太差，寫不出快樂的故事。
+                        </button>
+                        <button onclick="checkS3Quiz('B', this)" class="btn-retro text-left p-4 rounded-lg bg-[#f8f3e6] border border-ink text-ink text-sm sm:text-base font-medium hover:bg-paper-dark">
+                            <span class="font-black text-crimson mr-2">B.</span>批判所有「強權欺壓弱勢、法律淪為統治工具」的不公義制度，不論在哪個國家。
+                        </button>
+                    </div>
+                    <div id="s3-quiz-feedback" class="hidden mt-4 p-3 rounded text-sm font-semibold"></div>
+                </div>
+
+                <!-- 進入結語按鈕 -->
+                <div id="s3-next-wrap" class="hidden mt-6 text-right animate-fade-in">
+                    <button onclick="goToStage(4)" class="btn-retro px-6 py-3 rounded-lg bg-crimson text-paper font-bold text-sm sm:text-base tracking-widest hover:bg-crimson-dark">
+                        查看結語：我的解題報告 →
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 結語畫面：我的解題報告
+                 ========================================== -->
+            <section id="stage-4" class="stage-section hidden animate-fade-in">
+                <div class="text-center border-b-2 border-ink/20 pb-5 mb-6">
+                    <span class="stamp px-3 py-1 text-sm font-black mb-2">解密完成</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-ink mt-2">我的解題報告：終章總整理</h2>
+                    <p class="text-sm text-sepia-muted mt-1">恭喜你讀懂了賴和〈一桿「稱仔」〉最震撼的結局與創作初衷！</p>
+                </div>
+
+                <!-- 答對率與稱號摘要列（加回標題與 STAGE 01-03 之間） -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-[#f8f3e6] border border-sepia-muted/40 rounded-lg p-4 text-center shadow-sm">
+                        <div class="text-xs text-sepia-muted mb-1 tracking-widest">一次答對率</div>
+                        <div class="text-3xl font-black text-ink" id="report-accuracy">100%</div>
+                        <div class="text-xs text-sepia-muted mt-1" id="report-wrong-summary">失誤次數：0 次</div>
+                    </div>
+                    <div class="bg-[#f8f3e6] border border-crimson/50 rounded-lg p-4 text-center shadow-sm flex flex-col justify-center">
+                        <div class="text-xs text-sepia-muted mb-1 tracking-widest">獲得稱號</div>
+                        <div class="text-xl sm:text-2xl font-black text-crimson" id="report-rank-title">首席文學偵探</div>
+                        <div class="text-xs text-woodcut mt-1" id="report-rank-comment">全數一次答對，洞察強權與悲憫！</div>
+                    </div>
+                </div>
+
+                <!-- 三關核心分析整理 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-[#f8f3e6] border border-sepia-muted/40 rounded-lg p-5 shadow-sm">
+                        <div class="text-xs font-bold text-crimson tracking-widest mb-1">STAGE 01</div>
+                        <h3 class="font-black text-ink text-base mb-2">除夕夜的獨白</h3>
+                        <ul class="text-xs sm:text-sm text-woodcut space-y-1.5 leading-relaxed list-disc list-inside">
+                            <li><strong>以樂寫哀</strong>：孩子幸福的夢對比秦得參的絕望。</li>
+                            <li><strong>主題核心</strong>：「人不像個人，畜生，誰願意做」道出尊嚴被踐踏的悲哀。</li>
+                            <li><strong>最後的覺悟</strong>：與其屈辱偷生，不如起身反抗並玉石俱焚。</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-[#f8f3e6] border border-sepia-muted/40 rounded-lg p-5 shadow-sm">
+                        <div class="text-xs font-bold text-crimson tracking-widest mb-1">STAGE 02</div>
+                        <h3 class="font-black text-ink text-base mb-2">元旦的兩則傳聞</h3>
+                        <ul class="text-xs sm:text-sm text-woodcut space-y-1.5 leading-relaxed list-disc list-inside">
+                            <li><strong>前後伏筆</strong>：過年買的「銀紙」成為辦喪事用品。</li>
+                            <li><strong>側面描寫／婉曲</strong>：不直接寫死亡，改用對話與哭聲暗示。</li>
+                            <li><strong>開放式留白</strong>：道上警吏被殺，震撼力與餘韻更強。</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-[#f8f3e6] border border-sepia-muted/40 rounded-lg p-5 shadow-sm">
+                        <div class="text-xs font-bold text-crimson tracking-widest mb-1">STAGE 03</div>
+                        <h3 class="font-black text-ink text-base mb-2">賴和的【後記】</h3>
+                        <ul class="text-xs sm:text-sm text-woodcut space-y-1.5 leading-relaxed list-disc list-inside">
+                            <li><strong>跨國呼應</strong>：受法國小說〈克拉格比〉啟發而動筆。</li>
+                            <li><strong>超越國界</strong>：「凡強權行使的地上，總會發生」。</li>
+                            <li><strong>創作初衷</strong>：批判一切強權壓迫與不公義的制度。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 延伸思考 -->
+                <div class="bg-[#e8dcc4] border-l-4 border-crimson rounded-r-lg p-4 sm:p-5">
+                    <div class="text-xs font-bold text-crimson tracking-widest mb-1">延伸思考</div>
+                    <p class="text-sm text-ink leading-relaxed">
+                        當個人在現實生活中遭遇不公不義的對待時，除了像秦得參一樣選擇玉石俱焚之外，現代民主法治社會提供了哪些體制內的救濟管道（如申訴、訴願、行政訴訟等）？
+                    </p>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 頁尾 Footer -->
+        <footer class="text-center text-paper/45 text-xs mt-6 tracking-widest">
+            高中國文《一桿「稱仔」》互動式教學輔助教材 ・ 臺灣新文學之父 賴和
+        </footer>
+    </div>
+
+    <script>
+        // 遊戲狀態管理
+        const state = {
+            currentStage: 1,
+            unlockedStage: 1,
+            // 第一關
+            s1CluesFound: new Set(),
+            s1QuizSolved: false,
+            // 第二關
+            s2ClueSolved: false,
+            s2SelectedLeft: null,
+            s2MatchesDone: new Set(),
+            // 第三關
+            s3CardFlipped: false,
+            s3QuizSolved: false,
+            // 答題統計（用於結語畫面計算答對率）
+            totalQuestions: 0,
+            correctFirstTry: 0,
+            wrongAttempts: 0
+        };
+
+        // 記錄各題是否曾經答錯
+        const wrongFlags = {
+            s1Quiz: false,
+            s2Clue: false,
+            s2Match: false,
+            s3Quiz: false
+        };
+
+        // ==============================
+        // Web Audio API：悲壯配樂與特效音
+        // ==============================
+        const audioCtxState = {
+            ctx: null,
+            enabled: true,
+            bgmStarted: false,
+            bgmTimer: null,
+            step: 0
+        };
+
+        function ensureAudioContext() {
+            if (!audioCtxState.enabled) return null;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!audioCtxState.ctx) {
+                    audioCtxState.ctx = new AudioCtx();
+                }
+                if (audioCtxState.ctx.state === 'suspended') {
+                    audioCtxState.ctx.resume();
+                }
+                return audioCtxState.ctx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // 播放點擊、答對、答錯特效音
+        function playSfx(type) {
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            if (type === 'click') {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(240, now + 0.08);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'correct') {
+                [392.0, 466.16, 587.33].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    const t = now + idx * 0.07;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.linearRampToValueAtTime(0.09, t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.38);
+                });
+            } else if (type === 'wrong') {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(175, now);
+                osc.frequency.linearRampToValueAtTime(123.47, now + 0.28);
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.34);
+            }
+        }
+
+        // 合成低沉悲壯的弦樂／風琴循環進行（D 小調哀歌）
+        function startTragicBgm() {
+            const ctx = ensureAudioContext();
+            if (!ctx || audioCtxState.bgmStarted) return;
+            audioCtxState.bgmStarted = true;
+
+            const progression = [
+                [146.83, 220.0, 261.63], // Dm (D3, A3, F4)
+                [130.81, 196.0, 261.63], // C/G (C3, G3, C4)
+                [116.54, 174.61, 220.0], // Bb (Bb2, F3, A3)
+                [110.0, 164.81, 207.65]  // A7/E (A2, E3, G#3)
+            ];
+
+            const playBar = () => {
+                if (!audioCtxState.enabled || !audioCtxState.ctx) return;
+                const c = audioCtxState.ctx;
+                if (c.state === 'suspended') return;
+                const now = c.currentTime;
+                const chord = progression[audioCtxState.step % progression.length];
+                audioCtxState.step++;
+
+                chord.forEach((freq, i) => {
+                    const osc = c.createOscillator();
+                    const filter = c.createBiquadFilter();
+                    const gain = c.createGain();
+
+                    osc.type = i === 0 ? 'sawtooth' : 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(i === 0 ? 340 : 620, now);
+
+                    const peak = i === 0 ? 0.045 : 0.025;
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(peak, now + 0.75);
+                    gain.gain.setValueAtTime(peak, now + 2.2);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(c.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 3.45);
+                });
+            };
+
+            playBar();
+            audioCtxState.bgmTimer = setInterval(playBar, 3400);
+        }
+
+        function toggleAudio() {
+            const btn = document.getElementById('audio-toggle-btn');
+            if (audioCtxState.enabled) {
+                audioCtxState.enabled = false;
+                if (audioCtxState.ctx && audioCtxState.ctx.state === 'running') {
+                    audioCtxState.ctx.suspend();
+                }
+                if (btn) btn.textContent = '♪ 悲壯配樂：已靜音（點此開啟）';
+            } else {
+                audioCtxState.enabled = true;
+                ensureAudioContext();
+                startTragicBgm();
+                playSfx('click');
+                if (btn) btn.textContent = '♪ 悲壯配樂：開啟中（點此靜音）';
+            }
+        }
+
+        // 顯示自訂提示訊息 (已關閉浮動黑底框，避免遮擋畫面)
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            return;
+        }
+
+        // 切換關卡
+        function switchStage(stageNum) {
+            if (stageNum > state.unlockedStage) {
+                playSfx('wrong');
+                showToast('請先完成當前關卡的解密任務喔！', true);
+                return;
+            }
+            startTragicBgm();
+            playSfx('click');
+            state.currentStage = stageNum;
+
+            // 隱藏所有關卡，顯示目標關卡
+            document.querySelectorAll('.stage-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`stage-${stageNum}`);
+            target.classList.remove('hidden');
+
+            // 更新導覽列樣式
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`nav-btn-${i}`);
+                if (i <= state.unlockedStage) {
+                    btn.disabled = false;
+                }
+                if (i === stageNum) {
+                    btn.className = 'px-3 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold border border-lamp-glow bg-lamp-glow text-ink transition-all flex items-center gap-1.5 shadow';
+                } else if (i <= state.unlockedStage) {
+                    btn.className = 'px-3 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold border border-lamp-glow/50 bg-woodcut text-paper hover:bg-ink transition-all flex items-center gap-1.5 cursor-pointer';
+                } else {
+                    btn.className = 'px-3 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold border border-paper/20 bg-woodcut/60 text-paper/40 transition-all flex items-center gap-1.5 cursor-not-allowed';
+                }
+            }
+
+            if (stageNum === 4) {
+                renderFinalReport();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToStage(nextNum) {
+            if (nextNum > state.unlockedStage) {
+                state.unlockedStage = nextNum;
+            }
+            switchStage(nextNum);
+        }
+
+        // ==============================
+        // 第一關：除夕夜的獨白
+        // ==============================
+        function revealClue(clueId, el) {
+            startTragicBgm();
+            if (!state.s1CluesFound.has(clueId)) {
+                playSfx('correct');
+                state.s1CluesFound.add(clueId);
+                el.classList.add('found');
+                document.getElementById('s1-clue-count').textContent = state.s1CluesFound.size;
+                document.getElementById('lens-placeholder').classList.add('hidden');
+                document.getElementById(`lens-card-${clueId}`).classList.remove('hidden');
+                showToast(`已發現線索 ${state.s1CluesFound.size} / 3！`);
+            } else {
+                playSfx('click');
+            }
+            if (state.s1CluesFound.size === 3) {
+                document.getElementById('s1-quiz-box').classList.remove('hidden');
+            }
+        }
+
+        function checkS1Quiz(choice, btn) {
+            if (state.s1QuizSolved) return;
+            startTragicBgm();
+            const feedback = document.getElementById('s1-quiz-feedback');
+            feedback.classList.remove('hidden');
+            if (choice === 'B') {
+                playSfx('correct');
+                state.s1QuizSolved = true;
+                btn.classList.add('!bg-crimson', '!text-paper');
+                feedback.className = 'mt-4 p-3 rounded text-sm font-semibold bg-green-900/15 text-green-950 border border-green-800/30';
+                feedback.textContent = '✔ 答對了！秦得參不願繼續像畜生一樣屈辱活著，懷抱著以死抗議、玉石俱焚的決心。';
+                document.getElementById('s1-next-wrap').classList.remove('hidden');
+            } else {
+                playSfx('wrong');
+                wrongFlags.s1Quiz = true;
+                state.wrongAttempts++;
+                btn.classList.add('animate-shake');
+                setTimeout(() => btn.classList.remove('animate-shake'), 400);
+                feedback.className = 'mt-4 p-3 rounded text-sm font-semibold bg-crimson/15 text-crimson-dark border border-crimson/30';
+                feedback.textContent = '✘ 再想想看！原文說「活著倒不若死了快樂」，他已經絕望到不打算忍耐了。';
+                showToast('再仔細讀讀他的獨白喔！', true);
+            }
+        }
+
+        // ==============================
+        // 第二關：元旦的兩則傳聞
+        // ==============================
+        function checkS2Clue(choice, btn) {
+            if (state.s2ClueSolved) return;
+            startTragicBgm();
+            const feedback = document.getElementById('s2-clue-feedback');
+            feedback.classList.remove('hidden');
+            if (choice === 'B') {
+                playSfx('correct');
+                state.s2ClueSolved = true;
+                btn.classList.add('!bg-crimson', '!text-paper');
+                feedback.className = 'mt-4 p-3 rounded text-sm font-semibold bg-green-900/15 text-green-950 border border-green-800/30';
+                feedback.textContent = '✔ 正確！原本為過年祭祀準備的香燭與金銀紙，在結局竟成了辦喪事的用品。';
+                checkS2Complete();
+            } else {
+                playSfx('wrong');
+                wrongFlags.s2Clue = true;
+                state.wrongAttempts++;
+                btn.classList.add('animate-shake');
+                setTimeout(() => btn.classList.remove('animate-shake'), 400);
+                feedback.className = 'mt-4 p-3 rounded text-sm font-semibold bg-crimson/15 text-crimson-dark border border-crimson/30';
+                feedback.textContent = '✘ 不太對喔！「銀紙」是燒給往生者與鬼魂的冥紙，提示：想想他為過年採買了什麼？';
+                showToast('再找找看前文的伏筆！', true);
+            }
+        }
+
+        function selectLeft(id, btn) {
+            if (state.s2MatchesDone.has(id)) return;
+            startTragicBgm();
+            playSfx('click');
+            document.querySelectorAll('.match-left-btn').forEach(b => b.classList.remove('match-selected'));
+            btn.classList.add('match-selected');
+            state.s2SelectedLeft = id;
+        }
+
+        function selectRight(id, btn) {
+            if (state.s2MatchesDone.has(id)) return;
+            startTragicBgm();
+            if (state.s2SelectedLeft === null) {
+                playSfx('wrong');
+                showToast('請先點選左側的原文！', true);
+                return;
+            }
+            const feedback = document.getElementById('s2-match-feedback');
+            feedback.classList.remove('hidden');
+
+            if (state.s2SelectedLeft === id) {
+                playSfx('correct');
+                state.s2MatchesDone.add(id);
+                const leftBtn = document.querySelector(`.match-left-btn[data-id="${id}"]`);
+                leftBtn.classList.remove('match-selected');
+                leftBtn.classList.add('match-done');
+                btn.classList.add('match-done');
+                state.s2SelectedLeft = null;
+                document.getElementById('s2-match-count').textContent = state.s2MatchesDone.size;
+                feedback.className = 'mt-4 p-3 rounded text-sm font-semibold bg-green-900/15 text-green-950 border border-green-800/30';
+                feedback.textContent = '✔ 配對正確！';
+                checkS2Complete();
+            } else {
+                playSfx('wrong');
+                wrongFlags.s2Match = true;
+                state.wrongAttempts++;
+                btn.classList.add('animate-shake');
+                setTimeout(() => btn.classList.remove('animate-shake'), 400);
+                feedback.className = 'mt-4 p-3 rounded text-sm font-semibold bg-crimson/15 text-crimson-dark border border-crimson/30';
+                feedback.textContent = '✘ 配對錯誤，再想想這句原文對應的文學效果是什麼？';
+                showToast('配對錯誤，再試一次！', true);
+            }
+        }
+
+        function checkS2Complete() {
+            if (state.s2ClueSolved && state.s2MatchesDone.size === 3) {
+                document.getElementById('s2-next-wrap').classList.remove('hidden');
+            }
+        }
+
+        // ==============================
+        // 第三關：賴和的【後記】
+        // ==============================
+        function toggleFlipCard() {
+            startTragicBgm();
+            playSfx('click');
+            const card = document.getElementById('france-card');
+            card.classList.toggle('flipped');
+            if (!state.s3CardFlipped) {
+                state.s3CardFlipped = true;
+                showToast('已翻開跨國檔案！請閱讀〈克拉格比〉的故事。');
+            }
+        }
+
+        function checkS3Quiz(choice, btn) {
+            if (state.s3QuizSolved) return;
+            startTragicBgm();
+            const feedback = document.getElementById('s3-quiz-feedback');
+            feedback.classList.remove('hidden');
+            if (choice === 'B') {
+                playSfx('correct');
+                state.s3QuizSolved = true;
+                btn.classList.add('!bg-crimson', '!text-paper');
+                feedback.className = 'mt-4 p-3 rounded text-sm font-semibold bg-green-900/15 text-green-950 border border-green-800/30';
+                feedback.textContent = '✔ 完全正確！賴和說「凡強權行使的地上，總會發生」，他批判的是所有強權壓迫弱勢與不公義的制度。';
+                document.getElementById('s3-next-wrap').classList.remove('hidden');
+            } else {
+                playSfx('wrong');
+                wrongFlags.s3Quiz = true;
+                state.wrongAttempts++;
+                btn.classList.add('animate-shake');
+                setTimeout(() => btn.classList.remove('animate-shake'), 400);
+                feedback.className = 'mt-4 p-3 rounded text-sm font-semibold bg-crimson/15 text-crimson-dark border border-crimson/30';
+                feedback.textContent = '✘ 再想想看！「文字的陋劣」只是作者的自謙之詞，他真正想批判的是什麼？';
+                showToast('再讀一次【後記】劃線處！', true);
+            }
+        }
+
+        // ==============================
+        // 計算並渲染總整理頁面的答對率與稱號
+        function renderFinalReport() {
+            const totalTasks = 4;
+            const firstTryCount = [
+                !wrongFlags.s1Quiz,
+                !wrongFlags.s2Clue,
+                !wrongFlags.s2Match,
+                !wrongFlags.s3Quiz
+            ].filter(Boolean).length;
+
+            const accuracy = Math.round((firstTryCount / totalTasks) * 100);
+            const totalScore = (firstTryCount * 25) + ((totalTasks - firstTryCount) * 15);
+
+            document.getElementById('report-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('report-wrong-summary').textContent = `失誤次數：${state.wrongAttempts} 次`;
+
+            const titleEl = document.getElementById('report-rank-title');
+            const commentEl = document.getElementById('report-rank-comment');
+            if (totalScore === 100) {
+                titleEl.textContent = '首席文學偵探';
+                commentEl.textContent = '全數一次答對，洞察強權與悲憫！';
+            } else if (totalScore >= 85) {
+                titleEl.textContent = '敏銳觀察家';
+                commentEl.textContent = '表現優異，精準掌握了終章伏筆！';
+            } else if (totalScore >= 70) {
+                titleEl.textContent = '新文學探索者';
+                commentEl.textContent = '已成功解密，再細讀文本會更透徹！';
+            } else {
+                titleEl.textContent = '初階解密員';
+                commentEl.textContent = '別灰心，重新體驗一次挑戰滿分吧！';
+            }
+        }
+
+        // 重置遊戲
+        function resetGame() {
+            state.currentStage = 1;
+            state.unlockedStage = 1;
+            state.s1CluesFound.clear();
+            state.s1QuizSolved = false;
+            state.s2ClueSolved = false;
+            state.s2SelectedLeft = null;
+            state.s2MatchesDone.clear();
+            state.s3CardFlipped = false;
+            state.s3QuizSolved = false;
+            state.wrongAttempts = 0;
+
+            wrongFlags.s1Quiz = false;
+            wrongFlags.s2Clue = false;
+            wrongFlags.s2Match = false;
+            wrongFlags.s3Quiz = false;
+
+            // 重置第一關 UI
+            document.querySelectorAll('.clue-span').forEach(el => el.classList.remove('found'));
+            document.getElementById('s1-clue-count').textContent = '0';
+            document.getElementById('lens-placeholder').classList.remove('hidden');
+            [1, 2, 3].forEach(i => document.getElementById(`lens-card-${i}`).classList.add('hidden'));
+            document.getElementById('s1-quiz-box').classList.add('hidden');
+            document.getElementById('s1-quiz-feedback').classList.add('hidden');
+            document.getElementById('s1-next-wrap').classList.add('hidden');
+
+            // 重置第二關 UI
+            document.getElementById('s2-clue-feedback').classList.add('hidden');
+            document.getElementById('s2-match-feedback').classList.add('hidden');
+            document.getElementById('s2-match-count').textContent = '0';
+            document.getElementById('s2-next-wrap').classList.add('hidden');
+            document.querySelectorAll('.match-left-btn, .match-right-btn').forEach(b => {
+                b.classList.remove('match-selected', 'match-done');
+            });
+
+            // 重置第三關 UI
+            document.getElementById('france-card').classList.remove('flipped');
+            document.getElementById('s3-quiz-feedback').classList.add('hidden');
+            document.getElementById('s3-next-wrap').classList.add('hidden');
+
+            // 清除答對按鈕紅底樣式
+            document.querySelectorAll('.btn-retro').forEach(b => {
+                b.classList.remove('!bg-crimson', '!text-paper');
+            });
+
+            switchStage(1);
+            showToast('遊戲已重置，請重新開始解密！');
+        }
+    </script>
+</body>
+</html>

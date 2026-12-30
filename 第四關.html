@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>一桿秤仔：閱讀空氣。— 秤仔與巡警</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ky-white: #FFFFFF;
+      --ky-black: #111111;
+      --ky-red: #E53935;
+      --ky-gray-mid: #BDBDBD;
+      --ky-gray-light: #E5E5E5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--ky-white);
+      color: var(--ky-black);
+      font-family: 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    .ky-box {
+      background: var(--ky-white);
+      border: 3px solid var(--ky-black);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0 var(--ky-black);
+    }
+
+    .ky-btn {
+      background: var(--ky-white);
+      color: var(--ky-black);
+      border: 2.5px solid var(--ky-black);
+      border-radius: 12px;
+      box-shadow: 3px 3px 0 var(--ky-black);
+      font-weight: 700;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      cursor: pointer;
+    }
+    .ky-btn:hover { background: #FAFAFA; }
+    .ky-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ky-black);
+    }
+    .ky-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .ky-btn-pill {
+      background: var(--ky-white);
+      color: var(--ky-black);
+      border: 2.5px solid var(--ky-black);
+      border-radius: 9999px;
+      box-shadow: 2px 2px 0 var(--ky-black);
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .ky-btn-pill:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ky-black);
+    }
+
+    .ky-btn-red {
+      background: var(--ky-red);
+      color: var(--ky-white);
+      border: 3px solid var(--ky-black);
+      border-radius: 9999px;
+      box-shadow: 3px 3px 0 var(--ky-black);
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .ky-btn-red:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ky-black);
+    }
+
+    .ky-btn-black {
+      background: var(--ky-black);
+      color: var(--ky-white);
+      border: 3px solid var(--ky-black);
+      border-radius: 9999px;
+      box-shadow: 3px 3px 0 #777777;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .ky-btn-black:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #777777;
+    }
+
+    #game-stage {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 4 / 3;
+      background: var(--ky-white);
+      border: 3px solid var(--ky-black);
+      border-radius: 14px;
+      box-shadow: 5px 5px 0 var(--ky-black);
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    #player-you, #police-char, #scale-prop, #police-cap-group, #comb-prop {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.28s ease;
+    }
+
+    @keyframes guitarRock {
+      0%, 100% { transform: rotate(-12deg) translateY(0); }
+      25% { transform: rotate(-24deg) translateY(-8px); }
+      50% { transform: rotate(-4deg) translateY(0); }
+      75% { transform: rotate(-20deg) translateY(-6px); }
+    }
+    .anim-guitar { animation: guitarRock 0.26s ease-in-out infinite; }
+
+    @keyframes subtleSwing {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+    .anim-swing {
+      transform-origin: top center;
+      animation: subtleSwing 0.9s ease-in-out infinite;
+    }
+
+    @keyframes morseTap {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      20% { transform: translateY(-9px) rotate(-7deg); }
+      35% { transform: translateY(2px) rotate(4deg); }
+      55% { transform: translateY(-7px) rotate(-5deg); }
+      70% { transform: translateY(2px) rotate(3deg); }
+    }
+    .anim-morse { animation: morseTap 0.5s ease-in-out infinite; }
+
+    @keyframes rippleOut {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+    }
+    .morse-ripple {
+      position: absolute;
+      left: 46%;
+      top: 52%;
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--ky-red);
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 44;
+      animation: rippleOut 0.45s ease-out forwards;
+    }
+
+    @keyframes basketPeek {
+      0%   { left: 14%; bottom: 11%; transform: scale(1); }
+      32%  { left: 11%; bottom: -16%; transform: scale(0.76); }
+      55%  { left: 11%; bottom: -18%; transform: scale(0.76); }
+      82%  { left: 11%; bottom: 7%; transform: scale(0.84); }
+      100% { left: 11%; bottom: 5%; transform: scale(0.82); }
+    }
+    .anim-basket-peek { animation: basketPeek 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes sprintOrbit {
+      0%   { left: 16%; bottom: 11%; transform: scaleX(1); }
+      25%  { left: 64%; bottom: 16%; transform: scaleX(1); }
+      50%  { left: 74%; bottom: 12%; transform: scaleX(-1); }
+      75%  { left: 26%; bottom: 8%;  transform: scaleX(-1); }
+      100% { left: 16%; bottom: 11%; transform: scaleX(1); }
+    }
+    .anim-sprint { animation: sprintOrbit 0.85s linear infinite; }
+
+    @keyframes capLift {
+      0%   { transform: translateY(0); }
+      30%  { transform: translateY(-34px) rotate(-6deg); }
+      70%  { transform: translateY(-34px) rotate(-6deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    .anim-cap-lift {
+      transform-origin: 60px 30px;
+      animation: capLift 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes combBrush {
+      0%, 100% { transform: translate(0, 0) rotate(-18deg); }
+      50% { transform: translate(12px, 0) rotate(12deg); }
+    }
+    .anim-comb { animation: combBrush 0.42s ease-in-out infinite; }
+
+    @keyframes rollTwoTurns {
+      0%   { left: 28%; bottom: 14%; transform: rotate(0deg); }
+      50%  { left: 14%; bottom: 8%;  transform: rotate(-360deg); }
+      100% { left: 3%;  bottom: 5%;  transform: rotate(-720deg); }
+    }
+    .anim-roll-you { animation: rollTwoTurns 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes rollScaleTwoTurns {
+      0%   { left: 36%; bottom: 26%; transform: rotate(0deg); }
+      50%  { left: 21%; bottom: 14%; transform: rotate(-360deg); }
+      100% { left: 9%;  bottom: 10%; transform: rotate(-720deg); }
+    }
+    .anim-roll-scale { animation: rollScaleTwoTurns 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes snapShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-8px, 6px); }
+      30% { transform: translate(8px, -6px); }
+      45% { transform: translate(-6px, -4px); }
+      60% { transform: translate(6px, 5px); }
+      75% { transform: translate(-3px, 2px); }
+    }
+    .shake-now { animation: snapShake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+
+    @keyframes popSnap {
+      0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      35% { transform: scale(1.18) rotate(-5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-5deg); opacity: 1; }
+    }
+    .snap-sfx {
+      position: absolute;
+      right: 12%;
+      bottom: 12%;
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--ky-red);
+      -webkit-text-stroke: 2.5px var(--ky-black);
+      text-shadow: 3px 3px 0 var(--ky-black);
+      z-index: 60;
+      pointer-events: none;
+      animation: popSnap 0.35s ease-out forwards;
+    }
+
+    @keyframes fallLeft {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(-38px, 98px) rotate(-32deg); }
+    }
+    @keyframes fallRight {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(34px, 102px) rotate(36deg); }
+    }
+    .broken-left { animation: fallLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .broken-right { animation: fallRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes policeLeave {
+      0% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(180px); opacity: 0; }
+    }
+    .police-exit { animation: policeLeave 1.3s ease-in forwards; }
+
+    @keyframes notebookPop {
+      0% { transform: translateY(14px) scale(0.8); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .notebook-in { animation: notebookPop 0.35s ease-out forwards; }
+
+    @keyframes badgeBounce {
+      0% { transform: translate(-50%, -8px) scale(0.88); opacity: 0; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+    .stage-toast-anim { animation: badgeBounce 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="flex flex-col items-center">
+
+  <!-- 開場畫面 -->
+  <div id="start-screen" style="position: fixed; inset: 0; z-index: 99999; pointer-events: auto;" class="bg-white flex flex-col items-center justify-center p-6 text-center">
+    <div class="text-xs font-bold tracking-[0.28em] text-[#777777] mb-1">一桿秤仔 ×</div>
+    <h1 class="font-serif-tc text-5xl font-black tracking-widest text-[#111111] mb-2">
+      閱讀空氣<span class="text-[#E53935]">。</span>
+    </h1>
+    <div class="text-sm font-black tracking-widest text-[#111111] mb-6">— 秤仔與巡警 —</div>
+
+    <div class="w-full max-w-[280px] h-32 flex items-end justify-center gap-8 mb-6 border-b-[3px] border-[#E5E5E5] pb-2">
+      <svg viewBox="0 0 90 130" class="w-16 h-24">
+        <path d="M22 45 C22 18, 68 18, 68 45 C68 64, 58 70, 45 70 C32 70, 22 64, 22 45 Z" fill="#FFFFFF" stroke="#E53935" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M24 38 Q45 14 66 38 Q56 29 45 31 Q34 29 24 38 Z" fill="#E53935"/>
+        <circle cx="36" cy="48" r="2.8" fill="#E53935"/>
+        <circle cx="54" cy="48" r="2.8" fill="#E53935"/>
+        <path d="M40 58 Q45 60 50 58" fill="none" stroke="#E53935" stroke-width="3" stroke-linecap="round"/>
+        <path d="M30 72 L60 72 L66 118 L24 118 Z" fill="#FFFFFF" stroke="#E53935" stroke-width="4.5" stroke-linejoin="round"/>
+        <text x="45" y="102" text-anchor="middle" fill="#E53935" font-size="24" font-weight="900">你</text>
+        <path d="M35 118 L35 128 M55 118 L55 128" stroke="#E53935" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+      <svg viewBox="0 0 110 140" class="w-20 h-28">
+        <path d="M25 34 L85 34 L78 16 L32 16 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M20 36 Q55 44 90 36 L86 30 L24 30 Z" fill="#111111"/>
+        <circle cx="55" cy="24" r="5" fill="#E53935" stroke="#111111" stroke-width="2.5"/>
+        <path d="M32 39 L78 39 C78 65, 68 74, 55 74 C42 74, 32 65, 32 39 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4.5"/>
+        <path d="M39 50 L49 53 M71 50 L61 53" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="44" cy="56" r="2.6" fill="#111111"/>
+        <circle cx="66" cy="56" r="2.6" fill="#111111"/>
+        <rect x="48" y="61" width="14" height="5.5" rx="1.5" fill="#111111"/>
+        <path d="M32 76 L78 76 L84 126 L26 126 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4.5" stroke-linejoin="round"/>
+        <line x1="55" y1="76" x2="55" y2="126" stroke="#111111" stroke-width="3"/>
+        <rect x="61" y="88" width="12" height="10" rx="1.5" fill="#F4F4F4" stroke="#111111" stroke-width="2.5"/>
+        <line x1="30" y1="106" x2="80" y2="106" stroke="#111111" stroke-width="4"/>
+        <path d="M27 108 L10 132" stroke="#111111" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M42 126 L42 136 M68 126 L68 136" stroke="#111111" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <p class="text-xs sm:text-sm text-[#555555] max-w-xs leading-relaxed mb-7">
+      近午，一下級巡警巡視到菜擔前……<br />
+      點選下方的行動，替紅色的<strong class="text-[#E53935]">「你」</strong>做出反應。<br />
+      建議開啟聲音，體驗緊張氣氛與角色回應！
+    </p>
+    <button
+      id="start-btn"
+      type="button"
+      onclick="window.startGame()"
+      style="position: relative; z-index: 100000; pointer-events: auto;"
+      class="ky-btn-red px-10 py-3.5 text-base tracking-widest"
+    >
+      開始閱讀空氣
+    </button>
+  </div>
+
+  <!-- 主遊戲版面（底部保留 110px 安全留白） -->
+  <div class="w-full max-w-[440px] px-3 pt-3" style="padding-bottom: 110px;">
+
+    <!-- 頂部狀態列 -->
+    <header class="mb-2.5">
+      <div class="flex items-center justify-between gap-1.5 mb-2 flex-wrap">
+        <div class="flex items-center gap-1.5">
+          <span class="font-serif-tc text-base font-black leading-none">閱讀空氣<span class="text-[#E53935]">。</span></span>
+          <span id="act-badge" class="bg-[#111111] text-white px-2.5 py-0.5 rounded-full text-[11px] font-black">第 1/5 幕</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="easter-badge" class="border-2 border-[#E53935] text-[#E53935] px-2 py-0.5 rounded-full text-[11px] font-black">彩蛋 0</span>
+          <span id="score-badge" class="bg-[#F5F5F5] border-2 border-[#111111] text-[#111111] px-2 py-0.5 rounded-full text-[11px] font-black">分數 0</span>
+          <button id="btn-sound" type="button" onclick="window.toggleSound()" class="ky-btn-pill px-2.5 py-0.5 text-[11px]">
+            音效：開
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full h-2 bg-[#EEEEEE] rounded-full overflow-hidden border-[1.5px] border-[#111111] mb-2">
+        <div id="progress-bar" class="h-full bg-[#E53935] transition-all duration-300" style="width: 20%;"></div>
+      </div>
+
+      <div class="ky-box px-3.5 py-2.5">
+        <div id="act-title" class="text-[11px] font-black text-[#E53935] mb-0.5">第 1 幕〈巡視菜擔〉</div>
+        <p id="dialogue-text" class="text-sm font-bold text-[#111111] leading-snug">
+          巡警：「花菜賣多少錢？」
+        </p>
+      </div>
+    </header>
+
+    <!-- 置中漫畫舞台 -->
+    <main class="mb-3">
+      <div id="game-stage">
+        <svg viewBox="0 0 600 450" preserveAspectRatio="xMidYMax slice" class="absolute inset-0 w-full h-full pointer-events-none z-0">
+          <line x1="0" y1="395" x2="600" y2="395" stroke="#E5E5E5" stroke-width="3.5"/>
+          <line x1="36" y1="414" x2="176" y2="414" stroke="#F0F0F0" stroke-width="2"/>
+          <line x1="370" y1="420" x2="540" y2="420" stroke="#F0F0F0" stroke-width="2"/>
+
+          <path d="M18 115 L230 92 L245 142 L10 158 Z" fill="none" stroke="#E5E5E5" stroke-width="2.5"/>
+          <line x1="35" y1="154" x2="35" y2="395" stroke="#E5E5E5" stroke-width="2.5"/>
+          <line x1="215" y1="142" x2="215" y2="395" stroke="#E5E5E5" stroke-width="2.5"/>
+
+          <g opacity="0.65">
+            <circle cx="95" cy="235" r="18" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2.5"/>
+            <path d="M80 256 L110 256 L114 335 L76 335 Z" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2.5"/>
+            <line x1="86" y1="335" x2="86" y2="388" stroke="#BDBDBD" stroke-width="2.5"/>
+            <line x1="104" y1="335" x2="104" y2="388" stroke="#BDBDBD" stroke-width="2.5"/>
+          </g>
+          <g opacity="0.55">
+            <circle cx="525" cy="242" r="17" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2.5"/>
+            <path d="M511 262 L539 262 L543 338 L507 338 Z" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2.5"/>
+            <line x1="517" y1="338" x2="517" y2="388" stroke="#BDBDBD" stroke-width="2.5"/>
+            <line x1="533" y1="338" x2="533" y2="388" stroke="#BDBDBD" stroke-width="2.5"/>
+          </g>
+        </svg>
+
+        <div id="stage-toast" class="hidden stage-toast-anim absolute top-2 left-1/2 -translate-x-1/2 max-w-[92%] bg-[#111111] text-white text-[11px] font-bold px-3 py-1.5 rounded-xl border-2 border-[#E53935] shadow z-50 text-center leading-snug"></div>
+
+        <div id="weight-tag" class="hidden absolute left-1/2 top-16 -translate-x-1/2 bg-[#FFF8E1] text-[#111111] border-2 border-[#111111] rounded-lg px-2 py-0.5 text-[11px] font-black shadow z-40">
+          一斤十四兩
+        </div>
+
+        <div id="sparkle-tag" class="hidden absolute left-[38%] top-[34%] text-2xl font-black text-[#E53935] z-40 pointer-events-none">
+          ✦
+        </div>
+
+        <div id="ripple-container" class="absolute inset-0 pointer-events-none z-40"></div>
+
+        <!-- 紅色的「你」（秦得參） -->
+        <div id="player-you" class="absolute z-20" style="left: 14%; bottom: 11%; width: 90px; height: 128px;">
+          <svg viewBox="0 0 110 155" class="w-full h-full overflow-visible">
+            <path d="M30 50 C30 22, 80 22, 80 50 C80 70, 68 78, 55 78 C42 78, 30 70, 30 50 Z" fill="#FFFFFF" stroke="#E53935" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M32 42 Q55 18 78 42 Q66 32 55 34 Q44 32 32 42 Z" fill="#E53935"/>
+            <circle cx="44" cy="54" r="3" fill="#E53935"/>
+            <circle cx="66" cy="54" r="3" fill="#E53935"/>
+            <path id="you-mouth" d="M49 65 Q55 68 61 65" fill="none" stroke="#E53935" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M36 80 L74 80 L82 132 L28 132 Z" fill="#FFFFFF" stroke="#E53935" stroke-width="5" stroke-linejoin="round"/>
+            <text x="55" y="114" text-anchor="middle" fill="#E53935" font-size="28" font-weight="900">你</text>
+            <path id="you-arm-r" d="M74 90 L96 102" fill="none" stroke="#E53935" stroke-width="5" stroke-linecap="round"/>
+            <path d="M36 90 L22 108" fill="none" stroke="#E53935" stroke-width="5" stroke-linecap="round"/>
+            <line x1="42" y1="132" x2="42" y2="148" stroke="#E53935" stroke-width="5" stroke-linecap="round"/>
+            <line x1="68" y1="132" x2="68" y2="148" stroke="#E53935" stroke-width="5" stroke-linecap="round"/>
+            <g id="you-cauliflower" transform="translate(86, 92)">
+              <path d="M8 22 C0 10, 12 0, 22 6 C30 0, 42 12, 32 24 C24 30, 14 28, 8 22 Z" fill="#FFFFFF" stroke="#E53935" stroke-width="3"/>
+              <path d="M12 18 L28 18" stroke="#BDBDBD" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 前景菜籃 -->
+        <svg id="front-basket" viewBox="0 0 180 80" class="absolute left-[4%] bottom-[6%] w-[132px] h-[58px] pointer-events-none z-25">
+          <path d="M10 18 L170 18 L156 72 L24 72 Z" fill="#FAFAFA" stroke="#BDBDBD" stroke-width="4" stroke-linejoin="round"/>
+          <line x1="16" y1="36" x2="164" y2="36" stroke="#E5E5E5" stroke-width="3"/>
+          <line x1="20" y1="54" x2="160" y2="54" stroke="#E5E5E5" stroke-width="3"/>
+          <circle cx="52" cy="14" r="11" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="3"/>
+          <circle cx="90" cy="12" r="13" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="3"/>
+          <circle cx="128" cy="15" r="11" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="3"/>
+        </svg>
+
+        <!-- 巡警角色 -->
+        <div id="police-char" class="absolute z-20" style="right: 11%; bottom: 11%; width: 108px; height: 148px;">
+          <svg viewBox="0 0 120 165" class="w-full h-full overflow-visible">
+            <path d="M35 43 L85 43 C85 73, 74 82, 60 82 C46 82, 35 73, 35 43 Z" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+            <path id="police-brow" d="M43 54 L53 56 M77 54 L67 56" stroke="#111111" stroke-width="3.8" stroke-linecap="round"/>
+            <circle cx="48" cy="61" r="2.8" fill="#111111"/>
+            <circle cx="72" cy="61" r="2.8" fill="#111111"/>
+            <rect id="police-mustache" x="52" y="67" width="16" height="6" rx="1.5" fill="#111111"/>
+            <line id="police-mouth" x1="54" y1="77" x2="66" y2="77" stroke="#111111" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M34 85 L86 85 L93 142 L27 142 Z" fill="#FFFFFF" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>
+            <line x1="60" y1="85" x2="60" y2="142" stroke="#111111" stroke-width="3"/>
+            <rect x="66" y="96" width="14" height="12" rx="1.5" fill="#F4F4F4" stroke="#111111" stroke-width="2.5"/>
+            <line x1="69" y1="96" x2="69" y2="90" stroke="#111111" stroke-width="2.5"/>
+            <line x1="30" y1="120" x2="90" y2="120" stroke="#111111" stroke-width="5"/>
+            <path d="M29 122 L8 152" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+            <path d="M34 98 L12 108" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+            <path d="M86 98 L98 118" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+            <line x1="45" y1="142" x2="45" y2="158" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+            <line x1="75" y1="142" x2="75" y2="158" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+
+            <g id="police-cap-group">
+              <path d="M26 36 L94 36 L86 14 L34 14 Z" fill="#FFFFFF" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M20 39 Q60 48 100 39 L95 31 L25 31 Z" fill="#111111"/>
+              <circle cx="60" cy="24" r="5.5" fill="#E53935" stroke="#111111" stroke-width="2.5"/>
+            </g>
+          </svg>
+
+          <!-- 小梳子 -->
+          <div id="comb-prop" class="hidden absolute left-[34%] top-[36%] w-10 h-6 pointer-events-none z-40">
+            <svg viewBox="0 0 60 32" class="w-full h-full">
+              <rect x="4" y="4" width="52" height="9" rx="3" fill="#E53935" stroke="#111111" stroke-width="2.5"/>
+              <line x1="10" y1="13" x2="10" y2="27" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="19" y1="13" x2="19" y2="27" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="28" y1="13" x2="28" y2="27" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="37" y1="13" x2="37" y2="27" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="46" y1="13" x2="46" y2="27" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- 小帳子 -->
+          <div id="notebook-popup" class="hidden absolute -left-10 top-6 w-20 bg-white border-[3px] border-[#111111] shadow-[3px_3px_0_#111111] p-1.5 rounded text-[9px] font-black leading-tight text-left notebook-in">
+            <div class="text-[#E53935] border-b border-[#111111] pb-0.5 mb-0.5">小帳子</div>
+            <div>秦得參</div>
+            <div>住處：記下</div>
+          </div>
+        </div>
+
+        <!-- 一桿秤仔 -->
+        <div id="scale-prop" class="hidden absolute z-30" style="left: 34%; bottom: 32%; width: 100px; height: 74px;">
+          <svg viewBox="0 0 140 100" class="w-full h-full overflow-visible">
+            <g id="scale-left">
+              <line x1="10" y1="28" x2="70" y2="28" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+              <line x1="25" y1="28" x2="25" y2="48" stroke="#111111" stroke-width="2.5"/>
+              <path d="M10 48 L40 48 L35 56 L15 56 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
+              <circle cx="25" cy="44" r="9" fill="#FFFFFF" stroke="#E53935" stroke-width="2.5"/>
+            </g>
+            <g id="scale-right">
+              <line x1="70" y1="28" x2="130" y2="28" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="84" cy="28" r="1.8" fill="#FFFFFF"/>
+              <circle cx="96" cy="28" r="1.8" fill="#FFFFFF"/>
+              <circle cx="108" cy="28" r="1.8" fill="#FFFFFF"/>
+              <line x1="104" y1="28" x2="104" y2="56" stroke="#111111" stroke-width="2.5"/>
+              <polygon points="96,56 112,56 109,72 99,72" fill="#111111"/>
+            </g>
+            <path id="scale-hook" d="M70 28 L70 12" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div id="snap-sfx-container"></div>
+      </div>
+    </main>
+
+    <!-- 3 個純文字選項框（交錯排列，無提示標籤） -->
+    <section id="action-area" class="space-y-2.5">
+      <div id="choices-container" class="space-y-2"></div>
+      <button id="btn-next-act" type="button" onclick="window.advanceAct()" class="hidden w-full ky-btn-red py-3 text-sm tracking-widest">
+        下一幕 ▸
+      </button>
+    </section>
+  </div>
+
+  <!-- 結算畫面（僅保留重新遊玩） -->
+  <div id="result-overlay" style="display: none; position: fixed; inset: 0; z-index: 99998; pointer-events: auto;" class="bg-white flex-col items-center justify-center p-6 text-center overflow-y-auto">
+    <div style="position: relative; z-index: 100004; pointer-events: auto;" class="flex flex-col items-center w-full max-w-sm">
+      <div class="text-xs font-black tracking-[0.28em] text-[#777777] mb-1">RESULT</div>
+      <h2 class="font-serif-tc text-3xl font-black text-[#111111] mb-4">
+        閱讀空氣<span class="text-[#E53935]">。</span>— 結算
+      </h2>
+
+      <div class="ky-box w-full p-5 mb-5 text-left">
+        <div class="text-center border-b-2 border-[#E5E5E5] pb-3 mb-3">
+          <div class="text-xs font-bold text-[#777777]">本關得分</div>
+          <div id="res-score" class="text-4xl font-black text-[#E53935] mt-1">0</div>
+        </div>
+        <div class="space-y-2 text-sm font-bold">
+          <div class="flex justify-between"><span>KY 評價</span><strong id="res-ky-rating" class="text-[#E53935]">—</strong></div>
+          <div class="flex justify-between"><span>發現彩蛋數</span><strong id="res-easter">0 / 5</strong></div>
+          <div class="flex justify-between"><span>最終結局</span><strong>秤仔折斷・名姓記下</strong></div>
+        </div>
+        <p class="text-xs text-[#666666] leading-relaxed mt-3 pt-3 border-t border-[#E5E5E5]">
+          「巡警把稱仔打斷擲棄，隨抽出胸前的小帳子，把參的名姓、住處，記下。」<br />
+          —— 賴和《一桿秤仔》
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2.5 w-full">
+        <button
+          id="btn-replay"
+          type="button"
+          onclick="window.restartGame()"
+          style="position: relative; z-index: 100005; pointer-events: auto;"
+          class="ky-btn-black w-full py-3.5 text-sm tracking-widest"
+        >
+          重新遊玩
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ACTS = {
+      1: {
+        title: '第 1 幕〈巡視菜擔〉',
+        dialogue: '巡警：「花菜賣多少錢？」',
+        choices: [
+          {
+            id: '1_jump', isCanonical: false, ky: -15,
+            text: '跳到巡警頭頂站著看菜擔',
+            reply: '「大人好高啊，視野真不錯！」巡警覺得頭頂沉甸甸的。'
+          },
+          {
+            id: '1_mustache', isCanonical: false, ky: -10,
+            text: '偷摸仁丹小鬍子測試手感',
+            reply: '「手感不錯？」巡警眉頭一皺，覺得事情不單純。'
+          },
+          {
+            id: '1_offer', isCanonical: true, ky: 20,
+            text: '擇幾莖好的用稻草貫著獻上',
+            reply: '秦得參：「大人要的，不用問價，肯要我的東西，就算運氣好。」'
+          }
+        ]
+      },
+      2: {
+        title: '第 2 幕〈稱稱看！〉',
+        dialogue: '巡警：「不，稱稱看！」',
+        choices: [
+          {
+            id: '2_weigh', isCanonical: true, ky: 20,
+            text: '掛上秤仔稱出「一斤十四兩」',
+            reply: '秦得參：「大人，真客氣啦！才一斤十四兩。」'
+          },
+          {
+            id: '2_guitar', isCanonical: false, ky: -15,
+            text: '把秤仔當吉他彈一曲',
+            reply: '「♪～搖滾賣菜中！」巡警的眼神變得非常微妙。'
+          },
+          {
+            id: '2_dead', isCanonical: false, ky: -10,
+            text: '原地躺平裝死說秤壞了',
+            reply: '「只要我看不見巡警，巡警就看不見我。」'
+          }
+        ]
+      },
+      3: {
+        title: '第 3 幕〈打扣的誤會〉',
+        dialogue: '巡警：「稱仔不好罷，兩斤就兩斤，何須打扣？」',
+        choices: [
+          {
+            id: '3_hide', isCanonical: false, ky: -15,
+            text: '躲進菜籃裡只露一顆頭',
+            reply: '你躲進菜籃後又悄悄探出一顆頭偷看，氣氛超尷尬。'
+          },
+          {
+            id: '3_calm', isCanonical: true, ky: 20,
+            text: '泰然回答「不，還新新呢！」',
+            reply: '秦得參泰然回答：「不，還新新呢！」'
+          },
+          {
+            id: '3_morse', isCanonical: false, ky: -10,
+            text: '拿秤錘敲出摩斯密碼',
+            reply: '「-... .- -.- .-」你敲了一段秘密節奏。'
+          }
+        ]
+      },
+      4: {
+        title: '第 4 幕〈拿過來！〉',
+        dialogue: '巡警：「拿過來！」',
+        choices: [
+          {
+            id: '4_run', isCanonical: false, ky: -20,
+            text: '拔腿狂奔繞巡警三圈',
+            reply: '跑了三圈還是回到原地，巡警臉黑了一半。'
+          },
+          {
+            id: '4_cap', isCanonical: false, ky: -15,
+            text: '把秤塞進警察帽帽裡',
+            reply: '巡警帽子自動升起把秤仔吞下去又蓋緊了！'
+          },
+          {
+            id: '4_hand', isCanonical: true, ky: 20,
+            text: '從容捧過去說「稱花還很明瞭」',
+            reply: '秦得參從容捧過去：「稱花還很明瞭。」'
+          }
+        ]
+      },
+      5: {
+        title: '第 5 幕〈不堪用了〉',
+        dialogue: '巡警：「不堪用了，拿到警署去！」',
+        choices: [
+          {
+            id: '5_ask', isCanonical: true, ky: 20,
+            text: '問「什麼緣故？修理不可嗎？」',
+            reply: '秦得參：「什麼緣故？修理不可嗎？」'
+          },
+          {
+            id: '5_comb', isCanonical: false, ky: -10,
+            text: '幫巡警梳平小鬍子求情',
+            reply: '拿出小梳子輕輕梳平鬍子……但完全沒用！'
+          },
+          {
+            id: '5_roll', isCanonical: false, ky: -15,
+            text: '抱著秤仔一起滾下菜攤',
+            reply: '抱著秤仔連滾兩圈，還是沒能逃過一劫。'
+          }
+        ]
+      }
+    };
+
+    const state = {
+      started: false,
+      act: 1,
+      score: 0,
+      kyScore: 0,
+      easterCount: 0,
+      absurdCount: 0,
+      chosenHistory: [],
+      ending: false,
+      sound: true
+    };
+
+    let endingTimers = [];
+    let audioCtx = null;
+    let ambientHandle = null;
+    let policeVoiceTimer = null;
+
+    function getAudio() {
+      try {
+        if (!state.sound) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function playClick() {
+      try {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.06);
+        g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } catch (err) {}
+    }
+
+    function stopNervousAmbience() {
+      if (ambientHandle) {
+        clearInterval(ambientHandle);
+        ambientHandle = null;
+      }
+    }
+
+    function startNervousAmbience() {
+      stopNervousAmbience();
+      if (!state.sound || !state.started) return;
+
+      const tick = () => {
+        if (!state.sound || !state.started || state.ending) return;
+        try {
+          const ctx = getAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          [0, 0.22].forEach((offset, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(idx === 0 ? 78 : 66, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(42, now + offset + 0.14);
+            g.gain.setValueAtTime(0.001, now + offset);
+            g.gain.linearRampToValueAtTime(idx === 0 ? 0.065 : 0.045, now + offset + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.18);
+          });
+
+          const trem = ctx.createOscillator();
+          const lfo = ctx.createOscillator();
+          const lfoG = ctx.createGain();
+          const tg = ctx.createGain();
+          trem.type = 'triangle';
+          trem.frequency.setValueAtTime(392, now);
+          lfo.frequency.setValueAtTime(9, now);
+          lfoG.gain.setValueAtTime(6, now);
+          lfo.connect(lfoG);
+          lfoG.connect(trem.frequency);
+          tg.gain.setValueAtTime(0.001, now);
+          tg.gain.linearRampToValueAtTime(0.012, now + 0.25);
+          tg.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+          trem.connect(tg);
+          tg.connect(ctx.destination);
+          lfo.start(now);
+          trem.start(now);
+          lfo.stop(now + 0.95);
+          trem.stop(now + 0.95);
+        } catch (err) {}
+      };
+
+      tick();
+      ambientHandle = setInterval(tick, 1350);
+    }
+
+    function playRockAndRoar() {
+      try {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const dist = ctx.createWaveShaper();
+        const curve = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+          const x = (i * 2) / 256 - 1;
+          curve[i] = ((3 + 28) * x * 20 * (Math.PI / 180)) / (Math.PI + 28 * Math.abs(x));
+        }
+        dist.curve = curve;
+
+        const chords = [
+          { t: 0.00, d: 0.42, f: [82.4, 123.5, 164.8] },
+          { t: 0.36, d: 0.36, f: [82.4, 123.5, 164.8] },
+          { t: 0.68, d: 0.48, f: [98.0, 146.8, 196.0] },
+          { t: 1.12, d: 0.46, f: [110.0, 164.8, 220.0] },
+          { t: 1.54, d: 0.34, f: [98.0, 146.8, 196.0] },
+          { t: 1.84, d: 0.46, f: [123.5, 185.0, 246.9] },
+          { t: 2.26, d: 0.96, f: [82.4, 123.5, 164.8] }
+        ];
+        chords.forEach((c) => {
+          c.f.forEach((freq) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + c.t);
+            g.gain.setValueAtTime(0.001, now + c.t);
+            g.gain.linearRampToValueAtTime(0.075, now + c.t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + c.t + c.d);
+            osc.connect(dist);
+            dist.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + c.t);
+            osc.stop(now + c.t + c.d + 0.04);
+          });
+        });
+
+        const roar = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoG = ctx.createGain();
+        const rg = ctx.createGain();
+        roar.type = 'sawtooth';
+        roar.frequency.setValueAtTime(96, now + 0.2);
+        roar.frequency.exponentialRampToValueAtTime(50, now + 2.4);
+        lfo.frequency.setValueAtTime(32, now + 0.2);
+        lfoG.gain.setValueAtTime(22, now + 0.2);
+        lfo.connect(lfoG);
+        lfoG.connect(roar.frequency);
+        rg.gain.setValueAtTime(0.001, now + 0.2);
+        rg.gain.linearRampToValueAtTime(0.13, now + 0.45);
+        rg.gain.exponentialRampToValueAtTime(0.001, now + 2.55);
+        roar.connect(dist);
+        rg.connect(ctx.destination);
+        lfo.start(now + 0.2);
+        roar.start(now + 0.2);
+        lfo.stop(now + 2.6);
+        roar.stop(now + 2.6);
+      } catch (err) {}
+    }
+
+    const POLICE_LINES = ['喂！', '大膽！', '你在搞什麼！', '你有什麼毛病！', '反了你！'];
+
+    function pickChineseMaleVoice() {
+      try {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const zhVoices = voices.filter((v) => v.lang && /zh[-_]?tw|zh[-_]?hant|cmn[-_]?hant/i.test(v.lang));
+        const maleHints = ['male', 'man', 'yunjian', 'yunxi', 'hsiaoyu', 'zhiwei', 'kangkang', '男'];
+        const femaleHints = ['female', 'woman', 'meijia', 'hsiaochen', 'hsiaohsiao', 'tingting', 'sinji', '女'];
+        const preferred = zhVoices.find((v) => {
+          const name = (v.name || '').toLowerCase();
+          return maleHints.some((h) => name.includes(h)) && !femaleHints.some((h) => name.includes(h));
+        });
+        if (preferred) return preferred;
+        const fallbackZh = zhVoices.find((v) => {
+          const name = (v.name || '').toLowerCase();
+          return !femaleHints.some((h) => name.includes(h));
+        });
+        return fallbackZh || zhVoices[0] || null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function playAngryGruntCue(level) {
+      try {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140 - level * 8, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+        g.gain.setValueAtTime(Math.min(0.28, 0.14 + level * 0.03), now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      } catch (err) {}
+    }
+
+    function speakPoliceInsult(count, onDone) {
+      const done = () => {
+        if (typeof onDone === 'function') onDone();
+      };
+      if (!state.sound) {
+        done();
+        return;
+      }
+      const idx = Math.max(0, Math.min(POLICE_LINES.length - 1, count - 1));
+      const word = POLICE_LINES[idx];
+      const vol = Math.min(1, 0.85 + idx * 0.04);
+      const pitch = Math.max(0.55, 0.72 - idx * 0.04);
+      const rate = Math.min(1.28, 1.05 + idx * 0.06);
+
+      playAngryGruntCue(idx + 1);
+
+      let finished = false;
+      const finishOnce = () => {
+        if (finished) return;
+        finished = true;
+        done();
+      };
+      const safetyTimer = setTimeout(finishOnce, 1600 + idx * 250);
+
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(word);
+          u.lang = 'zh-TW';
+          const maleVoice = pickChineseMaleVoice();
+          if (maleVoice) u.voice = maleVoice;
+          u.volume = vol;
+          u.pitch = pitch;
+          u.rate = rate;
+          u.onend = () => {
+            clearTimeout(safetyTimer);
+            setTimeout(finishOnce, 150);
+          };
+          u.onerror = () => {
+            clearTimeout(safetyTimer);
+            finishOnce();
+          };
+          window.speechSynthesis.speak(u);
+          return;
+        }
+      } catch (err) {}
+
+      clearTimeout(safetyTimer);
+      setTimeout(finishOnce, 350);
+    }
+
+    function playSlideUp() {
+      try {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.62;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.32);
+        g.gain.setValueAtTime(0.1, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      } catch (err) {}
+    }
+
+    function playMorseBaka() {
+      const code = '-... .- -.- .-';
+      const unit = 85;
+      let t = 0;
+      const rc = document.getElementById('ripple-container');
+
+      const beep = (dur) => {
+        try {
+          const ctx = getAudio();
+          if (ctx) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(740, ctx.currentTime);
+            g.gain.setValueAtTime(0.07, ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + dur / 1000 + 0.01);
+          }
+        } catch (err) {}
+        if (rc) {
+          const r = document.createElement('div');
+          r.className = 'morse-ripple';
+          rc.appendChild(r);
+          setTimeout(() => { if (r.parentNode) r.remove(); }, 460);
+        }
+      };
+
+      for (let i = 0; i < code.length; i++) {
+        const ch = code[i];
+        if (ch === '.') {
+          setTimeout(() => beep(unit), t);
+          t += unit * 2;
+        } else if (ch === '-') {
+          setTimeout(() => beep(unit * 3), t);
+          t += unit * 4;
+        } else {
+          t += unit * 2.5;
+        }
+      }
+    }
+
+    function playSnapSound() {
+      try {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const bufferSize = ctx.sampleRate * 0.16;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.025));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.45, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        noise.connect(g);
+        g.connect(ctx.destination);
+        noise.start(now);
+      } catch (err) {}
+    }
+
+    function playWriteSound() {
+      try {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        for (let i = 0; i < 3; i++) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(820 + i * 70, now + i * 0.11);
+          g.gain.setValueAtTime(0.03, now + i * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.05);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.06);
+        }
+      } catch (err) {}
+    }
+
+    const stage = document.getElementById('game-stage');
+    const youEl = document.getElementById('player-you');
+    const policeEl = document.getElementById('police-char');
+    const capGroup = document.getElementById('police-cap-group');
+    const combEl = document.getElementById('comb-prop');
+    const scaleEl = document.getElementById('scale-prop');
+    const cauliEl = document.getElementById('you-cauliflower');
+    const choicesEl = document.getElementById('choices-container');
+    const nextBtn = document.getElementById('btn-next-act');
+    const stageToast = document.getElementById('stage-toast');
+    const weightTag = document.getElementById('weight-tag');
+    const sparkleTag = document.getElementById('sparkle-tag');
+
+    function updateStatusBadges() {
+      const easterBadge = document.getElementById('easter-badge');
+      const scoreBadge = document.getElementById('score-badge');
+      if (easterBadge) easterBadge.textContent = '彩蛋 ' + state.easterCount;
+      if (scoreBadge) scoreBadge.textContent = '分數 ' + state.score;
+    }
+
+    function showStageToast(text) {
+      if (!stageToast) return;
+      stageToast.textContent = text;
+      stageToast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        stageToast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function setPoliceMood(angry) {
+      const brow = document.getElementById('police-brow');
+      const mouth = document.getElementById('police-mouth');
+      if (brow) brow.setAttribute('d', angry ? 'M41 50 L54 58 M79 50 L66 58' : 'M43 54 L53 56 M77 54 L67 56');
+      if (mouth) mouth.setAttribute('y2', angry ? '74' : '77');
+    }
+
+    function resetPositions(act) {
+      youEl.classList.remove('anim-sprint', 'anim-roll-you', 'anim-basket-peek');
+      scaleEl.classList.remove('anim-guitar', 'anim-swing', 'anim-morse', 'anim-roll-scale');
+      capGroup.classList.remove('anim-cap-lift');
+      combEl.classList.add('hidden');
+      combEl.classList.remove('anim-comb');
+
+      youEl.style.left = '14%';
+      youEl.style.bottom = '11%';
+      youEl.style.transform = 'none';
+      youEl.style.opacity = '1';
+
+      scaleEl.style.left = '34%';
+      scaleEl.style.bottom = '32%';
+      scaleEl.style.transform = 'none';
+      scaleEl.style.opacity = '1';
+
+      weightTag.classList.add('hidden');
+      sparkleTag.classList.add('hidden');
+      sparkleTag.textContent = '✦';
+
+      if (act === 1) {
+        cauliEl.classList.remove('hidden');
+        scaleEl.classList.add('hidden');
+      } else {
+        cauliEl.classList.add('hidden');
+        scaleEl.classList.remove('hidden');
+      }
+
+      setPoliceMood(act >= 3);
+    }
+
+    function renderAct(actNum) {
+      state.act = actNum;
+      const cfg = ACTS[actNum];
+      document.getElementById('act-badge').textContent = '第 ' + actNum + '/5 幕';
+      document.getElementById('progress-bar').style.width = (actNum * 20) + '%';
+      document.getElementById('act-title').textContent = cfg.title;
+      document.getElementById('dialogue-text').textContent = cfg.dialogue;
+      stageToast.classList.add('hidden');
+
+      nextBtn.classList.add('hidden');
+      nextBtn.textContent = actNum === 5 ? '繼續' : '下一幕 ▸';
+
+      resetPositions(actNum);
+      updateStatusBadges();
+
+      choicesEl.innerHTML = '';
+      cfg.choices.forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ky-btn w-full py-3 px-4 text-left text-sm leading-snug';
+        btn.textContent = choice.text;
+        btn.addEventListener('click', () => window.chooseAction(choice.id));
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function performAnimation(choiceId) {
+      resetPositions(state.act);
+
+      switch (choiceId) {
+        case '1_jump':
+          youEl.style.left = '66%';
+          youEl.style.bottom = '54%';
+          youEl.style.transform = 'rotate(-4deg)';
+          break;
+        case '1_mustache':
+          youEl.style.left = '52%';
+          youEl.style.bottom = '16%';
+          youEl.style.transform = 'rotate(8deg)';
+          setPoliceMood(true);
+          break;
+        case '1_offer':
+          youEl.style.left = '44%';
+          youEl.style.transform = 'rotate(12deg)';
+          break;
+        case '2_weigh':
+          scaleEl.style.left = '36%';
+          scaleEl.style.bottom = '42%';
+          scaleEl.classList.add('anim-swing');
+          weightTag.classList.remove('hidden');
+          break;
+        case '2_guitar':
+          youEl.style.left = '26%';
+          scaleEl.style.left = '30%';
+          scaleEl.style.bottom = '28%';
+          scaleEl.classList.add('anim-guitar');
+          playRockAndRoar();
+          break;
+        case '2_dead':
+          youEl.style.left = '12%';
+          youEl.style.bottom = '4%';
+          youEl.style.transform = 'rotate(-88deg)';
+          break;
+        case '3_hide':
+          youEl.classList.add('anim-basket-peek');
+          playSlideUp();
+          break;
+        case '3_calm':
+          youEl.style.left = '34%';
+          sparkleTag.classList.remove('hidden');
+          break;
+        case '3_morse':
+          scaleEl.style.left = '34%';
+          scaleEl.style.bottom = '36%';
+          scaleEl.classList.add('anim-morse');
+          sparkleTag.textContent = '♪';
+          sparkleTag.classList.remove('hidden');
+          playMorseBaka();
+          break;
+        case '4_run':
+          youEl.classList.add('anim-sprint');
+          break;
+        case '4_cap':
+          capGroup.classList.add('anim-cap-lift');
+          scaleEl.style.left = '66%';
+          scaleEl.style.bottom = '54%';
+          scaleEl.style.transform = 'scale(0.5)';
+          setPoliceMood(true);
+          setTimeout(() => {
+            scaleEl.style.opacity = '0';
+          }, 520);
+          break;
+        case '4_hand':
+          youEl.style.left = '42%';
+          scaleEl.style.left = '58%';
+          scaleEl.style.bottom = '36%';
+          break;
+        case '5_ask':
+          youEl.style.left = '32%';
+          break;
+        case '5_comb':
+          youEl.style.left = '50%';
+          combEl.classList.remove('hidden');
+          combEl.classList.add('anim-comb');
+          break;
+        case '5_roll':
+          youEl.classList.add('anim-roll-you');
+          scaleEl.classList.add('anim-roll-scale');
+          break;
+      }
+    }
+
+    window.chooseAction = function (choiceId) {
+      if (state.ending) return;
+      const cfg = ACTS[state.act];
+      const choice = cfg.choices.find((c) => c.id === choiceId);
+      if (!choice) return;
+
+      clearTimeout(policeVoiceTimer);
+      Array.from(choicesEl.querySelectorAll('button')).forEach((b) => {
+        b.disabled = true;
+      });
+
+      state.chosenHistory.push(choice.id);
+      state.kyScore += choice.ky;
+
+      performAnimation(choice.id);
+      showStageToast(choice.reply);
+      document.getElementById('dialogue-text').textContent = choice.reply;
+
+      if (choice.isCanonical) {
+        state.score += 20;
+        playClick();
+        nextBtn.disabled = false;
+        nextBtn.textContent = state.act === 5 ? '繼續' : '下一幕 ▸';
+      } else {
+        state.easterCount += 1;
+        state.absurdCount += 1;
+        state.score += 5;
+        const currentAbsurdCount = state.absurdCount;
+        nextBtn.disabled = true;
+        nextBtn.textContent = '巡警怒罵中…';
+        let delayMs = 950;
+        if (choice.id === '2_guitar') delayMs = 3400;
+        else if (choice.id === '3_hide' || choice.id === '3_morse' || choice.id === '4_cap' || choice.id === '5_roll') delayMs = 1250;
+        policeVoiceTimer = setTimeout(() => {
+          if (state.ending) return;
+          speakPoliceInsult(currentAbsurdCount, () => {
+            nextBtn.disabled = false;
+            nextBtn.textContent = state.act === 5 ? '繼續' : '下一幕 ▸';
+          });
+        }, delayMs);
+      }
+
+      updateStatusBadges();
+      nextBtn.classList.remove('hidden');
+    };
+
+    window.advanceAct = function () {
+      playClick();
+      if (state.act < 5) {
+        renderAct(state.act + 1);
+      } else {
+        triggerMandatoryEnding();
+      }
+    };
+
+    function getKyRating(kyScore) {
+      if (kyScore >= 80) return '非常會讀空氣（但仍難逃強權）';
+      if (kyScore >= 40) return '勉強讀到一點空氣';
+      if (kyScore >= 0) return '偶爾走神的攤販';
+      return '完全無視空氣（巡警頭好痛）';
+    }
+
+    function triggerMandatoryEnding() {
+      if (state.ending) return;
+      state.ending = true;
+      choicesEl.innerHTML = '';
+      nextBtn.classList.add('hidden');
+      document.getElementById('dialogue-text').textContent = '巡警（怒叱）：「不去？畜生！」';
+
+      endingTimers.push(setTimeout(() => {
+        playSnapSound();
+        stage.classList.add('shake-now');
+        youEl.classList.remove('anim-sprint', 'anim-roll-you');
+        scaleEl.classList.remove('anim-roll-scale');
+        scaleEl.style.opacity = '1';
+
+        const sfx = document.createElement('div');
+        sfx.className = 'snap-sfx';
+        sfx.textContent = '撲！';
+        document.getElementById('snap-sfx-container').appendChild(sfx);
+
+        const hook = document.getElementById('scale-hook');
+        if (hook) hook.style.display = 'none';
+        scaleEl.classList.remove('hidden');
+        scaleEl.style.left = '46%';
+        scaleEl.style.bottom = '34%';
+        scaleEl.style.transform = 'none';
+        document.getElementById('scale-left').classList.add('broken-left');
+        document.getElementById('scale-right').classList.add('broken-right');
+      }, 850));
+
+      endingTimers.push(setTimeout(() => {
+        playWriteSound();
+        document.getElementById('dialogue-text').textContent = '巡警抽出胸前小帳子，把秦得參的名姓、住處記下。';
+        document.getElementById('notebook-popup').classList.remove('hidden');
+      }, 2050));
+
+      endingTimers.push(setTimeout(() => {
+        policeEl.classList.add('police-exit');
+      }, 3250));
+
+      endingTimers.push(setTimeout(() => {
+        stopNervousAmbience();
+        try {
+          localStorage.setItem('ky_stage_score', JSON.stringify({
+            score: state.score,
+            kyScore: state.kyScore,
+            easterCount: state.easterCount,
+            absurdCount: state.absurdCount,
+            chosenHistory: state.chosenHistory
+          }));
+        } catch (err) {}
+
+        document.getElementById('res-score').textContent = String(state.score);
+        document.getElementById('res-ky-rating').textContent = getKyRating(state.kyScore);
+        document.getElementById('res-easter').textContent = state.easterCount + ' / 5';
+
+        const resOverlay = document.getElementById('result-overlay');
+        if (resOverlay) {
+          resOverlay.style.display = 'flex';
+          resOverlay.style.pointerEvents = 'auto';
+        }
+      }, 4450));
+    }
+
+    window.startGame = function () {
+      state.started = true;
+      const startScreen = document.getElementById('start-screen');
+      if (startScreen) startScreen.style.display = 'none';
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+      } catch (err) {}
+      playClick();
+      startNervousAmbience();
+      renderAct(1);
+    };
+
+    window.restartGame = function () {
+      endingTimers.forEach((t) => clearTimeout(t));
+      endingTimers = [];
+      clearTimeout(policeVoiceTimer);
+      clearTimeout(window._toastTimer);
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (err) {}
+
+      state.act = 1;
+      state.score = 0;
+      state.kyScore = 0;
+      state.easterCount = 0;
+      state.absurdCount = 0;
+      state.chosenHistory = [];
+      state.ending = false;
+      try {
+        localStorage.removeItem('ky_stage_score');
+      } catch (err) {}
+
+      const resOverlay = document.getElementById('result-overlay');
+      if (resOverlay) resOverlay.style.display = 'none';
+
+      const sfxContainer = document.getElementById('snap-sfx-container');
+      if (sfxContainer) sfxContainer.innerHTML = '';
+
+      const hook = document.getElementById('scale-hook');
+      if (hook) hook.style.display = '';
+      const scaleLeft = document.getElementById('scale-left');
+      if (scaleLeft) scaleLeft.classList.remove('broken-left');
+      const scaleRight = document.getElementById('scale-right');
+      if (scaleRight) scaleRight.classList.remove('broken-right');
+
+      const nb = document.getElementById('notebook-popup');
+      if (nb) nb.classList.add('hidden');
+
+      if (policeEl) {
+        policeEl.classList.remove('police-exit');
+        policeEl.style.transform = 'none';
+        policeEl.style.opacity = '1';
+      }
+      if (stage) stage.classList.remove('shake-now');
+
+      playClick();
+      startNervousAmbience();
+      renderAct(1);
+    };
+
+    window.toggleSound = function () {
+      state.sound = !state.sound;
+      const btn = document.getElementById('btn-sound');
+      if (btn) btn.textContent = '音效：' + (state.sound ? '開' : '關');
+      if (state.sound) {
+        playClick();
+        if (state.started && !state.ending) startNervousAmbience();
+      } else {
+        stopNervousAmbience();
+        try {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (err) {}
+      }
+    };
+
+    renderAct(1);
+  </script>
+</body>
+</html>
