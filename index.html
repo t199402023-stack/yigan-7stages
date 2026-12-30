@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>一桿「稱仔」：七關完整版（滿分 100 分）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #14100d;
+      font-family: 'Noto Serif TC', 'PMingLiU', serif;
+      color: #f0e6d2;
+    }
+    #shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+    }
+    #hud {
+      flex-shrink: 0;
+      background: #1f1712;
+      border-bottom: 2px solid #d99b43;
+      padding: 6px 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 50;
+    }
+    #hud.active { display: flex; }
+    #frame-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: #14100d;
+      display: none;
+    }
+    #frame-wrap.active { display: block; }
+    iframe#game-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #fff;
+    }
+    .hud-btn {
+      background: #2f231b;
+      color: #f0e6d2;
+      border: 1.5px solid #d99b43;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hud-btn:hover:not(:disabled) { background: #463428; }
+    .hud-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .hud-btn-gold {
+      background: #d99b43;
+      color: #1a1612;
+      border-color: #ffe09e;
+    }
+    .hud-btn-retake {
+      background: #8c2323;
+      color: #fff3d6;
+      border-color: #ffe09e;
+    }
+
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(217, 155, 67, 0.18), transparent 60%),
+        #14100d;
+    }
+    #login-screen.hidden { display: none; }
+
+    #summary-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(14, 11, 9, 0.92);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    #summary-overlay.show { display: flex; }
+
+    .paper-sheet {
+      width: 100%;
+      max-width: 720px;
+      background-color: #f0e6d2;
+      background-image:
+        radial-gradient(ellipse at top left, rgba(255, 252, 240, 0.7), transparent 70%),
+        radial-gradient(ellipse at bottom right, rgba(160, 130, 90, 0.2), transparent 70%);
+      color: #1a1612;
+      border: 3px double #3d3126;
+      border-radius: 12px;
+      padding: 20px 18px 24px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.75);
+      margin: auto;
+    }
+    .stamp-box {
+      border: 2px solid #8c2323;
+      color: #8c2323;
+      display: inline-block;
+      padding: 2px 10px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      transform: rotate(-3deg);
+      font-size: 12px;
+    }
+    .stat-card {
+      background: #f8f3e6;
+      border: 1.5px solid #6b4b36;
+      border-radius: 8px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background: #f8f3e6;
+      border-bottom: 1px solid #d0bc96;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row:hover { background: #eadec6; }
+  </style>
+</head>
+<body>
+  <!-- 開頭：同裝置帳號密碼鎖定與斷點續玩 -->
+  <div id="login-screen">
+    <div class="w-full max-w-sm bg-[#f4efe6] text-[#1a1612] border-4 border-[#d99b43] rounded-2xl p-6 shadow-2xl">
+      <div class="text-center mb-5">
+        <div class="inline-block px-3 py-0.5 text-xs font-black bg-[#8c2323] text-[#f4efe6] rounded-full mb-2">
+          一桿「稱仔」全七關
+        </div>
+        <h1 class="text-2xl font-black tracking-wider">學生登入 / 接續作答</h1>
+        <p class="text-xs text-[#5c4b3a] mt-1.5 leading-relaxed">
+          支援中文、學號與座號；首次使用即鎖定於本裝置，不可重複冒用他人帳號。
+        </p>
+      </div>
+
+      <form id="login-form" class="space-y-3.5" onsubmit="handleLogin(event)">
+        <div>
+          <label for="acc-input" class="block text-xs font-black mb-1 text-[#3d3126]">帳號（中文、學號或座號）</label>
+          <input id="acc-input" type="text" required autocomplete="username" placeholder="例如：王小明 或 11501"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#3d3126] bg-[#fffdf7] text-sm font-bold outline-none focus:border-[#8c2323]" />
+        </div>
+        <div>
+          <label for="pwd-input" class="block text-xs font-black mb-1 text-[#3d3126]">密碼</label>
+          <input id="pwd-input" type="password" required autocomplete="current-password" placeholder="請設定或輸入密碼"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#3d3126] bg-[#fffdf7] text-sm font-bold outline-none focus:border-[#8c2323]" />
+        </div>
+        <p id="login-msg" class="text-xs font-bold text-[#8c2323] min-h-[18px]"></p>
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-[#8c2323] text-[#f4efe6] font-black text-base tracking-widest border-2 border-[#1a1612] shadow-[0_3px_0_#1a1612] cursor-pointer hover:brightness-105 active:translate-y-0.5">
+          登入並鎖定帳號
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="shell">
+    <!-- 頂部統一導覽列（全部由這裡進出下一關，不顯示中途分數） -->
+    <header id="hud">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="hud-stage-badge" class="bg-[#d99b43] text-[#1a1612] text-xs font-black px-2 py-0.5 rounded shrink-0">第 1 關</span>
+        <span id="hud-stage-name" class="text-xs sm:text-sm font-bold truncate">養大秦得參</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="hud-account" class="hidden sm:inline-block text-xs font-bold text-[#ffe09e] bg-[#2a1f18] border border-[#d99b43]/50 px-2.5 py-0.5 rounded-full"></span>
+        <button id="btn-prev" class="hud-btn" onclick="prevStep()" title="上一關">◀</button>
+        <button id="btn-next" class="hud-btn hud-btn-gold" onclick="nextStep()">下一關 ▶</button>
+        <button id="btn-summary" class="hud-btn hidden hud-btn-gold" onclick="openSummary()">查看總結</button>
+        <button class="hud-btn" onclick="logoutToLogin()" title="登出">登出</button>
+      </div>
+    </header>
+
+    <!-- 原始關卡 iframe -->
+    <div id="frame-wrap">
+      <iframe id="game-frame" src="" allow="autoplay; speech-synthesis"></iframe>
+    </div>
+  </div>
+
+  <!-- 結尾：宣紙報紙風「成績結算・學習成績單」 -->
+  <div id="summary-overlay">
+    <div class="paper-sheet">
+      <div class="text-center border-b-2 border-[#3d3126]/30 pb-4 mb-5">
+        <div class="stamp-box mb-2">成績結算</div>
+        <h2 class="text-2xl sm:text-3xl font-black tracking-wider text-[#1a1612]">終章解密・學習成績單</h2>
+        <p id="sum-sub" class="text-xs sm:text-sm text-[#5c4b3a] mt-1">
+          點擊分數較低的關卡即可單獨重刷，按上方「完成本關，回結算 ✓」直接回到成績單！
+        </p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-5">
+        <div class="stat-card">
+          <div class="text-[11px] font-bold text-[#5c4b3a]">解密總分</div>
+          <div id="sum-total" class="text-2xl sm:text-4xl font-black text-[#8c2323] my-0.5">0</div>
+          <div class="text-[11px] text-[#5c4b3a]">滿分 100 分</div>
+        </div>
+        <div class="stat-card">
+          <div class="text-[11px] font-bold text-[#5c4b3a]">完成關卡</div>
+          <div id="sum-done-count" class="text-2xl sm:text-4xl font-black text-[#1a1612] my-0.5">0/7</div>
+          <div id="sum-account" class="text-[11px] text-[#5c4b3a] truncate">帳號</div>
+        </div>
+        <div class="stat-card">
+          <div class="text-[11px] font-bold text-[#5c4b3a]">獲得評等／稱號</div>
+          <div id="sum-rank" class="text-base sm:text-xl font-black text-[#1a1612] my-0.5 leading-snug">貼滿青草膏的勇者</div>
+          <div id="sum-rank-note" class="text-[10px] text-[#5c4b3a] leading-tight">全七關總評</div>
+        </div>
+      </div>
+
+      <div class="border-2 border-[#3d3126] rounded-lg overflow-hidden mb-5">
+        <div class="bg-[#e2d3b5] px-3 py-2 flex items-center justify-between border-b-2 border-[#3d3126] text-xs font-black">
+          <span>各關卡作答表現明細</span>
+          <span class="text-[#5c4b3a]">點選關卡刷分後回結算</span>
+        </div>
+        <div id="sum-breakdown"></div>
+      </div>
+
+      <div id="sum-comment" class="bg-[#e8dcc4] border-l-4 border-[#8c2323] rounded-r-lg p-3.5 text-xs sm:text-sm leading-relaxed text-[#2a221b] mb-5"></div>
+
+      <div class="flex justify-center">
+        <button onclick="resetAccountProgress()"
+          class="w-full sm:w-auto px-8 py-3 rounded-xl bg-[#8c2323] text-[#f4efe6] font-black text-sm tracking-widest border-2 border-[#1a1612] shadow-[0_3px_0_#1a1612] cursor-pointer hover:brightness-105">
+          ↻ 清除本帳重來
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 已將第一關與第二關拆開成獨立檔案
+    const STEPS = [
+      { key: 's1', file: '第一關.html', badge: '第 1 關', name: '鎮南威麗村養成' },
+      { key: 's2', file: '第二關.html', badge: '第 2 關', name: '借取資金：找金花' },
+      { key: 's3', file: '第三關.html', badge: '第 3 關', name: '年關市仔尋物' },
+      { key: 's4', file: '第四關.html', badge: '第 4 關', name: '閱讀空氣' },
+      { key: 's5', file: '第五關.html', badge: '第 5 關', name: '秦得參的除夕倒數' },
+      { key: 's6', file: '第六關.html', badge: '第 6 關', name: '公堂 RPG 與測驗' },
+      { key: 's7', file: '第七關.html', badge: '第 7 關', name: '元旦的真相與後記' }
+    ];
+
+    const LOCK_PREFIX = 'YIGAN_7STAGE_LOCK_V2_';
+    const frame = document.getElementById('game-frame');
+
+    let currentLockKey = '';
+    let currentAccount = '';
+    let currentIdx = 0;
+    let retakeStageKey = null;
+    let scores = { s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, s7: 0 };
+    let completedStages = { s1: false, s2: false, s3: false, s4: false, s5: false, s6: false, s7: false };
+    let hasOpenedSummary = false; // 是否曾經進入過結算成績單
+    let eggStatus = null; // null | 'true_love' | 'fake_love'
+    let stageUnlockedThisLoad = false; // 當前關卡是否已到達最後完成頁（解鎖上方下一關／查看總結）
+
+    function normalizeAccount(acc) {
+      return acc.trim().toLowerCase().normalize('NFKC');
+    }
+
+    function hashSecret(str) {
+      let h1 = 2166136261, h2 = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 16777619);
+        h2 = Math.imul(h2 ^ (ch + i), 0x01000193);
+      }
+      return (h1 >>> 0).toString(16) + '_' + (h2 >>> 0).toString(16);
+    }
+
+    function persistUserState() {
+      if (!currentLockKey) return;
+      try {
+        const raw = localStorage.getItem(currentLockKey);
+        const existing = raw ? JSON.parse(raw) : {};
+        const payload = {
+          account: currentAccount,
+          passwordHash: existing.passwordHash || '',
+          lockedAt: existing.lockedAt || Date.now(),
+          stepIdx: currentIdx,
+          scores,
+          completedStages,
+          hasOpenedSummary,
+          eggStatus,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(currentLockKey, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      // 預先喚醒瀏覽器語音引擎，避免進入 iframe 後第四關語音被擋
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.getVoices();
+        }
+      } catch (err) {}
+      const accInput = document.getElementById('acc-input').value;
+      const pwd = document.getElementById('pwd-input').value;
+      const msgEl = document.getElementById('login-msg');
+      const normAcc = normalizeAccount(accInput);
+      if (!normAcc || !pwd) return;
+
+      const lockKey = LOCK_PREFIX + encodeURIComponent(normAcc);
+      const pwdHash = hashSecret(normAcc + '::' + pwd);
+
+      let existing = null;
+      try {
+        const raw = localStorage.getItem(lockKey);
+        if (raw) existing = JSON.parse(raw);
+      } catch (err) {}
+
+      if (existing && existing.passwordHash) {
+        if (existing.passwordHash !== pwdHash) {
+          msgEl.textContent = '此帳號已於本裝置鎖定，密碼錯誤，不可重複使用他人帳號！';
+          return;
+        }
+        msgEl.textContent = '驗證通過，已接續先前作答進度。';
+      } else {
+        const initRecord = {
+          account: accInput.trim(),
+          passwordHash: pwdHash,
+          lockedAt: Date.now(),
+          stepIdx: 0,
+          scores: { s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, s7: 0 },
+          completedStages: { s1: false, s2: false, s3: false, s4: false, s5: false, s6: false, s7: false },
+          updatedAt: Date.now()
+        };
+        try { localStorage.setItem(lockKey, JSON.stringify(initRecord)); } catch (err) {}
+        existing = initRecord;
+        msgEl.textContent = '';
+      }
+
+      currentAccount = existing.account || accInput.trim();
+      currentLockKey = lockKey;
+      scores = Object.assign({ s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, s7: 0 }, existing.scores);
+      completedStages = Object.assign({ s1: false, s2: false, s3: false, s4: false, s5: false, s6: false, s7: false }, existing.completedStages);
+      hasOpenedSummary = Boolean(existing.hasOpenedSummary);
+      eggStatus = existing.eggStatus || null;
+      currentIdx = typeof existing.stepIdx === 'number' ? Math.max(0, Math.min(STEPS.length - 1, existing.stepIdx)) : 0;
+
+      document.getElementById('hud-account').textContent = `帳號：${currentAccount}`;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('hud').classList.add('active');
+      document.getElementById('frame-wrap').classList.add('active');
+
+      persistUserState();
+      loadStep(currentIdx);
+    }
+
+    function logoutToLogin() {
+      captureCurrentStepScore(false);
+      retakeStageKey = null;
+      persistUserState();
+      document.getElementById('hud').classList.remove('active');
+      document.getElementById('frame-wrap').classList.remove('active');
+      document.getElementById('summary-overlay').classList.remove('show');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('pwd-input').value = '';
+      document.getElementById('login-msg').textContent = '已登出並鎖定進度，請輸入原帳密接續。';
+    }
+
+    function updateHudButtons() {
+      const nextBtn = document.getElementById('btn-next');
+      const prevBtn = document.getElementById('btn-prev');
+      const sumBtn = document.getElementById('btn-summary');
+      const curKey = STEPS[currentIdx].key;
+      const isDone = Boolean(stageUnlockedThisLoad || completedStages[curKey]);
+
+      if (retakeStageKey) {
+        prevBtn.disabled = true;
+        nextBtn.classList.remove('hidden');
+        nextBtn.className = 'hud-btn hud-btn-retake';
+        nextBtn.textContent = isDone ? '完成本關，回結算 ✓' : '請先完成本關';
+        nextBtn.disabled = !isDone;
+        sumBtn.classList.add('hidden');
+      } else {
+        prevBtn.disabled = currentIdx === 0;
+        nextBtn.className = 'hud-btn hud-btn-gold';
+        nextBtn.textContent = '下一關 ▶';
+        nextBtn.disabled = !isDone;
+        nextBtn.classList.toggle('hidden', currentIdx === STEPS.length - 1);
+        sumBtn.disabled = !completedStages.s7;
+        sumBtn.classList.toggle('hidden', currentIdx !== STEPS.length - 1 || !completedStages.s7);
+      }
+    }
+
+    function loadStep(idx) {
+      currentIdx = Math.max(0, Math.min(STEPS.length - 1, idx));
+      const step = STEPS[currentIdx];
+      stageUnlockedThisLoad = Boolean(completedStages[step.key]);
+      document.getElementById('hud-stage-badge').textContent = step.badge;
+      document.getElementById('hud-stage-name').textContent = retakeStageKey
+        ? `${step.name}（刷分模式：完畢後按右上角回結算）`
+        : step.name;
+      updateHudButtons();
+      persistUserState();
+      frame.src = step.file;
+    }
+
+    function prevStep() {
+      if (!retakeStageKey && currentIdx > 0) loadStep(currentIdx - 1);
+    }
+
+    function finishRetakeAndReturnSummary() {
+      captureCurrentStepScore(true);
+      retakeStageKey = null;
+      updateHudButtons();
+      openSummary();
+    }
+
+    function nextStep() {
+      const curKey = STEPS[currentIdx].key;
+      if (!stageUnlockedThisLoad && !completedStages[curKey]) return;
+      if (retakeStageKey) {
+        finishRetakeAndReturnSummary();
+        return;
+      }
+      captureCurrentStepScore(true);
+      if (currentIdx < STEPS.length - 1) {
+        loadStep(currentIdx + 1);
+      } else {
+        openSummary();
+      }
+    }
+
+    function hideManualBarInStage2(doc) {
+      try {
+        const saveBar = doc.querySelector('.save-bar');
+        if (saveBar) saveBar.style.display = 'none';
+        const codeDrawer = doc.getElementById('codeDrawer');
+        if (codeDrawer) codeDrawer.style.display = 'none';
+      } catch (e) {}
+    }
+
+    function stage7PointsFromFirstTryPct(pct) {
+      let base100 = 60;
+      if (pct >= 100) base100 = 100;
+      else if (pct >= 75) base100 = 90;
+      else if (pct >= 50) base100 = 80;
+      else if (pct >= 25) base100 = 70;
+      return Math.round((base100 / 100) * 15 * 10) / 10;
+    }
+
+    function applyScore(stageKey, newVal, markDone = true, forceOverwrite = false) {
+      const prev = scores[stageKey] || 0;
+      scores[stageKey] = forceOverwrite
+        ? Math.round(newVal * 10) / 10
+        : Math.round(Math.max(prev, newVal) * 10) / 10;
+      if (markDone) completedStages[stageKey] = true;
+    }
+
+    function captureCurrentStepScore(isNextClick) {
+      if (!currentLockKey) return;
+      let win, doc;
+      try {
+        win = frame.contentWindow;
+        doc = frame.contentDocument || (win && win.document);
+        if (!win || !doc) return;
+      } catch (e) {
+        return;
+      }
+
+      const key = STEPS[currentIdx].key;
+
+      if (key === 's1') {
+        const resScreen = doc.getElementById('screen-result');
+        if (resScreen && !resScreen.classList.contains('hidden')) {
+          applyScore('s1', 10, true, false);
+          stageUnlockedThisLoad = true;
+        }
+      } else if (key === 's2') {
+        const jinhuaOverlay = doc.getElementById('jinhuaOverlay');
+        if (jinhuaOverlay && jinhuaOverlay.classList.contains('show')) {
+          const movesEl = doc.getElementById('moves');
+          const moves = movesEl ? (parseInt(movesEl.textContent, 10) || 36) : 36;
+          // 18 張牌翻出 1 步 + 放上 1 步 = 36 步為完美滿分；每多 1 步扣 0.3 分（原始 100 分制扣 2 分）
+          const s2Raw100 = Math.max(0, 100 - Math.max(0, moves - 36) * 2);
+          const v = Math.round((s2Raw100 / 100) * 15 * 10) / 10;
+          applyScore('s2', v, true, false);
+          stageUnlockedThisLoad = true;
+        }
+      } else if (key === 's3') {
+        try {
+          const m = JSON.parse(localStorage.getItem('qin_game_scores') || '{}');
+          if (m.stage_market && typeof m.stage_market.percentage === 'number') {
+            const v = Math.round((Math.min(100, Math.max(0, m.stage_market.percentage)) / 100) * 15 * 10) / 10;
+            applyScore('s3', v, true, false);
+            stageUnlockedThisLoad = true;
+          }
+        } catch (e) {}
+      } else if (key === 's4') {
+        // 第 4 關「閱讀空氣」：到達結算頁（#result-overlay 顯示）才解鎖上方按鈕；分數以按下「下一關」那次覆蓋鎖定
+        const resOverlay = doc.getElementById('result-overlay');
+        if (resOverlay && resOverlay.style.display === 'flex') {
+          stageUnlockedThisLoad = true;
+        }
+        if (isNextClick) {
+          try {
+            const ky = JSON.parse(localStorage.getItem('ky_stage_score') || 'null');
+            if (ky && typeof ky.score === 'number') {
+              const v = Math.round((Math.min(100, Math.max(0, ky.score)) / 100) * 20 * 10) / 10;
+              applyScore('s4', v, true, true);
+            }
+          } catch (e) {}
+        }
+      } else if (key === 's5') {
+        const clueEl = doc.getElementById('clue-count');
+        if (clueEl) {
+          const cnt = Math.min(4, Math.max(0, parseInt(clueEl.textContent, 10) || 0));
+          const v = Math.round((cnt / 4) * 10 * 10) / 10;
+          applyScore('s5', v, cnt >= 4, false);
+          if (cnt >= 4) stageUnlockedThisLoad = true;
+        }
+      } else if (key === 's6') {
+        const resEl = doc.getElementById('result-score');
+        const resScreen = doc.getElementById('result-screen');
+        if (resScreen && !resScreen.classList.contains('hidden') && resEl && resEl.textContent.includes('/')) {
+          const m = resEl.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+          if (m) {
+            const right = parseInt(m[1], 10);
+            const total = parseInt(m[2], 10) || 5;
+            const v = Math.round((right / total) * 15 * 10) / 10;
+            applyScore('s6', v, true, false);
+            stageUnlockedThisLoad = true;
+          }
+        }
+      } else if (key === 's7') {
+        const accEl = doc.getElementById('report-accuracy') || doc.getElementById('final-accuracy');
+        const st4 = doc.getElementById('stage-4');
+        if (accEl && st4 && !st4.classList.contains('hidden')) {
+          const pct = Math.min(100, Math.max(0, parseInt(accEl.textContent, 10) || 0));
+          const v = stage7PointsFromFirstTryPct(pct);
+          applyScore('s7', v, true, false);
+          stageUnlockedThisLoad = true;
+        }
+      }
+
+      updateHudButtons();
+      persistUserState();
+    }
+
+    // 定期同步各關卡狀態與分數（含偵測第四關是否已到達結算畫面以解鎖按鈕）
+    setInterval(() => {
+      if (!currentLockKey) return;
+      captureCurrentStepScore(false);
+    }, 1000);
+
+    frame.addEventListener('load', () => {
+      if (!currentLockKey) return;
+      try {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument || (win && win.document);
+        if (!win || !doc) return;
+
+        const key = STEPS[currentIdx].key;
+        if (key === 's2') {
+          hideManualBarInStage2(doc);
+          const mo = new MutationObserver(() => hideManualBarInStage2(doc));
+          mo.observe(doc.body, { childList: true, subtree: true });
+        } else if (key === 's3') {
+          // 修正第三關 #top-hud 遮住最上方擬真照片彩蛋的問題：動態把 #map-viewport 往下推到 HUD 下方
+          const topHud = doc.getElementById('top-hud');
+          const mapViewport = doc.getElementById('map-viewport');
+          const applyViewportOffset = () => {
+            if (topHud && mapViewport) {
+              const hudH = Math.ceil(topHud.getBoundingClientRect().height || 130);
+              mapViewport.style.top = hudH + 'px';
+              mapViewport.style.height = `calc(100dvh - ${hudH}px)`;
+              // 觸發 resize 讓第三關重新計算置中與縮放比例
+              win.dispatchEvent(new Event('resize'));
+            }
+          };
+          applyViewportOffset();
+          setTimeout(applyViewportOffset, 300);
+          setTimeout(applyViewportOffset, 800);
+
+          // 偵測點擊第三關左上店鋪內的擬真照片彩蛋（座標約 x: 19%~29%, y: 6%~15%）
+          const mapCanvas = doc.getElementById('map-canvas');
+          if (mapCanvas) {
+            mapCanvas.addEventListener('pointerup', (ev) => {
+              if (eggStatus !== null) return; // 已經觸發過就鎖定，需清除重來才會重置
+              const rect = mapCanvas.getBoundingClientRect();
+              if (!rect.width || !rect.height) return;
+              const xPct = ((ev.clientX - rect.left) / rect.width) * 100;
+              const yPct = ((ev.clientY - rect.top) / rect.height) * 100;
+              if (xPct >= 19 && xPct <= 29 && yPct >= 6 && yPct <= 15) {
+                const isAfterSummary = hasOpenedSummary || retakeStageKey === 's3';
+                eggStatus = isAfterSummary ? 'fake_love' : 'true_love';
+                persistUserState();
+                // 輕提示不遮擋畫面
+                const hint = doc.createElement('div');
+                hint.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99999;padding:8px 16px;border-radius:999px;font-weight:900;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.35);pointer-events:none;background:' + (eggStatus === 'true_love' ? '#8c2323;color:#ffe09e;' : '#2a221b;color:#f0e6d2;');
+                hint.textContent = eggStatus === 'true_love'
+                  ? '發現隱藏彩蛋！結算將額外 +10 分'
+                  : '你是為了分數才回來的吧？-10';
+                doc.body.appendChild(hint);
+                setTimeout(() => hint.remove(), 2600);
+              }
+            }, true);
+          }
+        } else if (key === 's7') {
+          const observer = new MutationObserver(() => {
+            const st4 = doc.getElementById('stage-4');
+            if (st4 && !st4.classList.contains('hidden')) {
+              captureCurrentStepScore(false);
+              stageUnlockedThisLoad = true;
+              updateHudButtons();
+            }
+          });
+          observer.observe(doc.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
+        }
+      } catch (e) {}
+    });
+
+    function getTotal() {
+      let raw = scores.s1 + scores.s2 + scores.s3 + scores.s4 + scores.s5 + scores.s6 + scores.s7;
+      if (eggStatus === 'true_love') raw += 10;
+      else if (eggStatus === 'fake_love') raw -= 10;
+      return Math.max(0, Math.round(raw * 10) / 10);
+    }
+
+    function retryStage(stepIdx, stageKey) {
+      retakeStageKey = stageKey;
+      document.getElementById('summary-overlay').classList.remove('show');
+      loadStep(stepIdx);
+    }
+
+    function openSummary() {
+      captureCurrentStepScore(false);
+      hasOpenedSummary = true;
+      persistUserState();
+      const total = getTotal();
+      const doneCount = Object.values(completedStages).filter(Boolean).length;
+
+      document.getElementById('sum-total').textContent = String(total);
+      document.getElementById('sum-done-count').textContent = `${doneCount}/7`;
+      document.getElementById('sum-account').textContent = `帳號：${currentAccount}`;
+
+      let rank = '貼滿青草膏的勇者';
+      let note = '青草膏貼好貼滿';
+      let comment = '你這趟市仔逛得有點慘烈啊，青草膏貼好貼滿！快點分數低的關卡重玩，討回一點公道吧。';
+      if (total >= 90) {
+        rank = '連巡警都不敢折秤的狠人';
+        note = '小帳子不敢寫名';
+        comment = '你不只讀懂了賴和，連空氣都讀得比秦得參還透徹，巡警小帳子都不敢寫你的名字！';
+      } else if (total >= 75) {
+        rank = '差點被記進小帳子的硬漢';
+        note = '差一步全身而退';
+        comment = '有骨氣、有眼力，只差一點就能全身而退。建議點低分關卡重玩，別給巡警找碴的機會。';
+      } else if (total >= 60) {
+        rank = '邊看熱鬧邊喊「硬漢」的路人';
+        note = '當心官符上身';
+        comment = '平安走完七關，但關鍵細節漏了不少——再不重刷，明年運氣可能真的「帶有官符」喔！';
+      }
+
+      if (eggStatus === 'true_love') {
+        comment += '<br><div class="mt-2.5 pt-2 border-t border-[#8c2323]/25"><strong class="text-[#8c2323]">🎁 額外彩蛋稱號：【你是我的真愛】（總分 +10 分）</strong><br>第一次逛市仔就發現了那個最特別的身影，直接 +10 分！</div>';
+      } else if (eggStatus === 'fake_love') {
+        comment += '<br><div class="mt-2.5 pt-2 border-t border-[#8c2323]/25"><strong class="text-[#8c2323]">🎁 額外彩蛋稱號：【虛情假意】（總分 -10 分）</strong><br>結算後才為了分數跑回去點照片，直接總分 -10 分，必須按下「清除本帳重來」才能重新計算喔！</div>';
+      }
+
+      document.getElementById('sum-rank').textContent = rank;
+      document.getElementById('sum-rank-note').textContent = note;
+      document.getElementById('sum-comment').innerHTML = `<strong>總結評語：</strong>${comment}`;
+
+      const rows = [
+        { key: 's1', label: '第 1 關｜鎮南威麗村養成', val: scores.s1, max: 10, stepIdx: 0 },
+        { key: 's2', label: '第 2 關｜借取資金：找金花', val: scores.s2, max: 15, stepIdx: 1 },
+        { key: 's3', label: '第 3 關｜年關市仔尋物',     val: scores.s3, max: 15, stepIdx: 2 },
+        { key: 's4', label: '第 4 關｜閱讀空氣',         val: scores.s4, max: 20, stepIdx: 3 },
+        { key: 's5', label: '第 5 關｜除夕倒數抉擇',     val: scores.s5, max: 10, stepIdx: 4 },
+        { key: 's6', label: '第 6 關｜公堂 RPG 與測驗',  val: scores.s6, max: 15, stepIdx: 5 },
+        { key: 's7', label: '第 7 關｜元旦真相與後記',   val: scores.s7, max: 15, stepIdx: 6 }
+      ];
+
+      document.getElementById('sum-breakdown').innerHTML = rows.map((r) => {
+        const ratio = r.max > 0 ? r.val / r.max : 0;
+        const isLow = ratio < 0.8;
+        return `
+          <div class="detail-row" onclick="retryStage(${r.stepIdx}, '${r.key}')">
+            <div class="min-w-0">
+              <div class="font-black text-[#1a1612] truncate">${r.label}</div>
+              <div class="text-[11px] ${isLow ? 'text-[#8c2323] font-bold' : 'text-[#5c4b3a]'}">
+                ${isLow ? '分數偏低：點此單獨重刷，完畢按右上角回結算 ▸' : '表現不錯（點此可重刷）'}
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="px-2.5 py-1 rounded bg-[#e8dcc4] border border-[#6b4b36] text-[#8c2323] font-black text-xs sm:text-sm">
+                ${r.val} / ${r.max} 分
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('summary-overlay').classList.add('show');
+    }
+
+    function resetAccountProgress() {
+      scores = { s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, s7: 0 };
+      completedStages = { s1: false, s2: false, s3: false, s4: false, s5: false, s6: false, s7: false };
+      hasOpenedSummary = false;
+      eggStatus = null;
+      retakeStageKey = null;
+      currentIdx = 0;
+      try {
+        localStorage.removeItem('ky_stage_score');
+        localStorage.removeItem('qin_game_scores');
+      } catch (e) {}
+      persistUserState();
+      document.getElementById('summary-overlay').classList.remove('show');
+      loadStep(0);
+    }
+  </script>
+</body>
+</html>
